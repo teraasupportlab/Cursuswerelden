@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0e16">
+<title>Cursuswerelden | Ter AA Supportlab</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;color:#fff;font-family:Arial,Helvetica,sans-serif;background:radial-gradient(ellipse at 10% 0%,#273350 0,transparent 55%),radial-gradient(ellipse at 95% 90%,#542714 0,transparent 55%),#0b0e16}
+main{width:min(100%,1100px);padding:28px;border:1px solid #ff590080;border-radius:24px;background:linear-gradient(125deg,#101b32ed,#25324de8 60%,#57332de0);box-shadow:0 0 35px #ff590018}
+header{display:flex;align-items:center;gap:24px;margin-bottom:24px}
+header img{width:115px;height:auto;display:block}
+header div{flex:1}
+h1{font-size:clamp(24px,3.8vw,36px);line-height:1.1;letter-spacing:-.03em;margin:0 0 6px}
+header p{margin:0;color:#c7d1e2;font-size:16px;line-height:1.4}
+.terug{color:#fff;font-size:15px;text-decoration:none;white-space:nowrap;padding:12px 16px;border:1px solid #ffffff40;border-radius:12px}
+.terug:hover{border-color:#ff7c35}
+.werelden{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:20px}
+.wereld{display:flex;flex-direction:column;overflow:hidden;color:#fff;text-decoration:none;background:#101827;border:1px solid color-mix(in srgb,var(--accent) 65%,transparent);border-radius:17px;transition:transform .2s,border-color .2s}
+.wereld:hover{transform:translateY(-4px);border-color:var(--accent)}
+.wereld img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.tekst{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:20px 24px 24px}
+.cursus{color:var(--accent);font-size:16px;font-weight:bold;margin-bottom:6px}
+h2{font-size:26px;line-height:1.2;letter-spacing:-.02em;margin:0 0 10px}
+.over{margin-bottom:20px;color:#c7d1e2;font-size:16px;line-height:1.5}
+.knop{margin-top:auto;padding:12px 18px;border-radius:12px;background:var(--accent);color:#0b1a1a;font-weight:bold;font-size:16px}
+a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+footer{margin-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;color:#aab6c9;font-size:14px;line-height:1.4}
+/* zolang er één wereld is: foto en tekst naast elkaar */
+@media(min-width:821px){
+  .wereld:only-child{flex-direction:row}
+  .wereld:only-child img{width:58%;aspect-ratio:auto;min-height:340px}
+  .wereld:only-child .tekst{justify-content:center}
+  .wereld:only-child .knop{margin-top:0}
+}
+@media(max-width:650px){
+  body{padding:12px}main{padding:18px}
+  header{flex-wrap:wrap;gap:14px;justify-content:space-between}header img{width:95px}header div{order:3;flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){.wereld{transition:none}.wereld:hover{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <img src="logo.png" alt="Ter AA">
+  <div><h1>Cursuswerelden</h1><p>Virtuele werelden bij de cursussen van Medewerker ICT.</p></div>
+  <a class="terug" href="https://teraasupportlab.github.io/1/">← Startpagina</a>
+</header>
+<div class="werelden">
+  <!-- Nieuwe cursus: kopieer dit blok (van <a> tot en met </a>) en zet de wereld in een eigen map. -->
+  <a class="wereld" style="--accent:#27c6c1" href="your-future-in-it/">
+    <img src="your-future-in-it.webp" alt="Een plein met vier gebouwen, met de robots sAArtje en AAdje vooraan">
+    <span class="tekst">
+      <span class="cursus">Your Future in IT</span>
+      <h2>Past ICT bij jou?</h2>
+      <span class="over">Los een storing op, geef advies in een huis en werk een dag op de servicedesk. Daarna kies je zelf een deur.</span>
+      <b class="knop">Ga de wereld in</b>
+    </span>
+  </a>
+</div>
+<footer><span>Werkt het best op een laptop of computer.</span><span>Gemaakt in co-creatie met AI</span></footer>
+</main>
+</body>
+</html>

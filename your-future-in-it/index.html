@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Past ICT bij jou? | Your Future in IT</title>
+<link rel="stylesheet" href="stijl.css">
+</head>
+<body>
+<main id="start">
+  <div>
+    <a class="naaroverzicht" href="https://teraasupportlab.github.io/Cursuswerelden/">← Alle cursuswerelden</a>
+    <h1>Past ICT bij jou?</h1>
+    <p>Loop rond, los een storing op, geef advies en werk een dag mee. Daarna kies je zelf welke deur bij je past.</p>
+    <p>Tussendoor stoppen mag. De plekken die je hebt afgerond, blijven bewaard.</p>
+    <button id="begin" type="button" disabled>Even laden</button>
+    <p class="klein">Je antwoorden blijven op dit apparaat. Hoort bij de cursus Your Future in IT. Gemaakt in co-creatie met AI. Alle personen en gebouwen zijn verzonnen.</p>
+  </div>
+  <div class="gidsen">
+    <figure><img id="gids-saartje" alt=""><figcaption><b>sAArtje</b>kijkt eerst goed</figcaption></figure>
+    <figure><img id="gids-aadje" alt=""><figcaption><b>AAdje</b>wil meteen beginnen</figcaption></figure>
+  </div>
+</main>
+
+<div id="app" hidden>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="punten"></div>
+  <div id="top">
+    <div id="titel"><b id="plaats">Het plein</b><span id="teller"></span></div>
+    <button id="terug" type="button" hidden>Terug naar het plein</button>
+    <button id="weergave" type="button" aria-pressed="false">Zonder 3D</button>
+    <button id="beweging" type="button">Beweging uit</button>
+    <button id="geluid" type="button">Geluid uit</button>
+    <button id="docent" type="button">Voor de docent</button>
+    <button id="wis" type="button">Opnieuw beginnen</button>
+  </div>
+  <nav id="balk" aria-label="Plekken"></nav>
+  <section id="paneel" tabindex="-1" aria-live="polite" aria-label="Gesprek" hidden></section>
+  <div id="voet"><span id="uitleg">Naar binnen: klik op een gebouw. Lopen: klik op de grond of gebruik de pijltjes. Rondkijken: sleep met de muis.</span><span>Gemaakt in co-creatie met AI</span></div>
+  <div id="sluier"></div>
+</div>
+
+<dialog id="wisvraag" aria-labelledby="wiskop">
+  <h2 id="wiskop">Opnieuw beginnen?</h2>
+  <p>Al je antwoorden op dit apparaat worden gewist. Dat kun je niet terugdraaien.</p>
+  <div class="knoppen"><button type="button" class="hoofd" id="wisja">Ja, wis alles</button><button type="button" data-sluit>Nee, ga verder</button></div>
+</dialog>
+
+<dialog id="docentinfo" aria-labelledby="dockop">
+  <h2 id="dockop">Voor de docent</h2>
+  <p>De student ervaart drie stukjes ICT-werk en kiest daarna zelf een deur. De wereld geeft geen score en geen advies over geschiktheid. Het kompas herhaalt alleen wat de student aangaf.</p>
+  <h3>Zo zet je het in</h3>
+  <ul>
+    <li>Laat studenten eerst alleen lopen. Elke plek kan apart, dus je kunt het over meer lessen verdelen.</li>
+    <li>Vergelijk daarna in tweetallen: wie kreeg energie van welk moment?</li>
+    <li>Sluit de dag af met de vraag: wat lukte, en wat is je volgende stap?</li>
+    <li>Gebruik de kaart als start van het SLB-gesprek of als bewijs in het portfolio.</li>
+  </ul>
+  <h3>Vragen voor het gesprek</h3>
+  <ul>
+    <li>Wat gaf je energie, en waar merkte je dat aan?</li>
+    <li>Wat wilde je liever niet doen? Is dat iets wat je kunt leren, of past het niet bij je?</li>
+    <li>Waarom koos je deze deur?</li>
+  </ul>
+  <h3>Goed om te weten</h3>
+  <p>De antwoorden blijven in de browser van dit apparaat. Gebruiken meer studenten dezelfde computer? Laat ze eindigen met Opnieuw beginnen.</p>
+  <div class="knoppen"><button type="button" class="hoofd" data-sluit>Sluiten</button></div>
+</dialog>
+
+<article id="kaart"></article>
+
+<script src="robotbeeld.js"></script>
+<script src="motor.js"></script>
+<script src="robots.js"></script>
+<script src="wereld.js"></script>
+<script src="verhaal.js"></script>
+<script src="hoofd.js"></script>
+</body>
+</html>
