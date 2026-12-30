@@ -141,3 +141,7 @@ body:not(.plat) .punt.deur span{display:none}
 @media print{#kaart h2{font-size:22pt;margin:0}#kaart .naamregel{display:block}#kaart .bonvak{margin-top:9pt}}
 .punt.klem span{position:absolute;left:50%;bottom:100%;transform:translateX(-50%)}.plat .punt.klem span{position:static;transform:none}
 @media(orientation:portrait) and (max-width:820px){body:not([data-plek=plein]) #titel{display:none}#terug{margin-right:auto}}
+/* alles klaar: de studio is open en de plekken zijn geen knoppen meer */
+body.open:not(.plat) #balk{display:none}
+#balk div{position:relative;width:280px;border-top:6px solid var(--kl);border-radius:12px;background:#fff;padding:16px 18px}
+@media(max-width:820px){#balk div{width:auto;padding:5px 10px 7px}body.open #plaats{display:none}}

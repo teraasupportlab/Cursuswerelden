@@ -85,7 +85,8 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
  for(let i=-2;i<=2;i++){m.doos(0,4.75,i*6,37,.22,.16,'#4c3a32');for(const x of[-18.1,18.1])m.doos(x,0,i*6,.2,4.75,.2,'#4c3a32')}for(const x of[-12,-6,0,6,12])m.doos(x,4.97,0,.12,.14,28,'#4c3a32');
  for(const x of[-14.5,14.5,-9.4,9.4])m.op(x,0,13.85,Math.PI,b=>raam(b,0,1,.05,3.2,2.6));for(const s of[-1,1])for(const z of[8.6,-2.6])m.op(s*18.25,0,z,-s*Math.PI/2,b=>raam(b,0,1,.05,3,2.6));for(const x of[-8.6,8.6,0])m.op(x,0,-13.85,0,b=>raam(b,0,1,.05,1.6,2.5));
  // voordeur achter de start
- m.op(0,0,13.85,Math.PI,b=>{b.doos(0,0,.03,3,3,.08,'#4c3a32');for(const s of[-1,1])b.doos(s*.7,.1,.08,1.3,2.75,.05,K.glas,.7);b.doos(0,1,.13,.05,.6,.05,K.oranje)});
+ m.op(0,0,13.85,Math.PI,b=>{b.doos(0,0,.03,3,3,.08,'#4c3a32');b.doos(0,.02,.09,2.75,2.83,.012,'#8fb3bd',.35)});
+ for(const s of[-1,1]){const k=new Bouw();k.op(0,0,13.85,Math.PI,b=>{b.doos(s*.7,.05,.1,1.38,2.8,.04,'#5c4a42');b.doos(s*.7,.15,.125,1.2,2.6,.02,K.glas,.7);b.doos(s*.12,1,.15,.05,.6,.04,K.oranje)});fig['deur'+s]={mesh:maakMesh(k),x:0,y:0,z:0,r:0,zicht:true}}
  pl.logo=maak(m,0,3.62,-13.78,6.4,.98,bordje('SIGRID STYLING',{w:1024,h:160,bg:K.donker,kl:'#ffb48f'}),{gloei:.75});
  const kc=canvas(1024,1024);pl.kompas=maakPlaat([[-3.2,.02,4.7],[3.2,.02,4.7],[3.2,.02,-1.7],[-3.2,.02,-1.7]],{tex:maakTex(kc),cv:kc,gloei:.12});
  // hanglampen aan de spanten
@@ -164,7 +165,8 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
  zone('oplevering',b=>{pl.o1=laptop(b,-1.95,.74,-1.1,.12,canvas(400,240),{w:.62});pl.o2=monitor(b,1,.74,-1.15,.86,canvas(400,240));pl.o3=maak(b,3,1.03,-.56,.36,.25,canvas(300,210),{gloei:.9})});
  F('tablet','oplevering',b=>{b.doos(3,1.01,-.585,.4,.29,.02,K.zwart)});
  F('v_oplevering','oplevering',b=>{doosje(b,-2.2,0,-1.2,1.1,.8,.8,.1);doosje(b,-1.2,0,-1.3,.7,.6,.6,-.2);doosje(b,-2.1,.8,-1.2,.6,.45,.5,.3);doosje(b,1.2,0,-1.3,1.2,.7,.8,-.1);doosje(b,1.4,.7,-1.3,.6,.4,.5,.2)},true);
- F('a_oplevering','oplevering',b=>{plant(b,-3.3,-1.6,1.5);paspop(b,3.35,-1.6,-.2,K.oranje,1);persoon(b,-1.1,-1.8,.1,{shirt:'#2f7f7b',haar:'#1d1512',huid:'#a86f47',lang:1,arm:'hoog'});persoon(b,.15,-1.8,0,{shirt:'#f2c14e',haar:'#6b4a2f',bril:1,arm:'hoog'})});
+ F('a_oplevering','oplevering',b=>{plant(b,-3.3,-1.6,1.5);paspop(b,3.35,-1.6,-.2,K.oranje,1)});
+ F('zwaai','oplevering',b=>{persoon(b,-1.1,-1.8,.1,{shirt:'#2f7f7b',haar:'#1d1512',huid:'#a86f47',lang:1,arm:'hoog'});persoon(b,.15,-1.8,0,{shirt:'#f2c14e',haar:'#6b4a2f',bril:1,arm:'hoog'})});
  F('sigrid2','oplevering',b=>persoon(b,2.1,-.6,-.15,{shirt:'#2b1a14',haar:'#c9803f',lang:1,sjaal:K.oranje,arm:'voor'}));V('oplevering',-1.75,-1.1,2.6,1.7);V('oplevering',1,-1.1,2.6,1.7);
  // wat losse aankleding langs de rand
  for(const[x,z]of[[-16.8,11],[16.8,11],[-6.2,12.6],[6.2,12.6]]){plant(b,x,z,1.7);vl.push(vlek(x,z,1.4))}for(const s of[-1,1])b.op(s*11.5,0,11.4,Math.PI,b=>{b.doos(0,.12,0,2.5,.32,.9,K.roest);b.doos(0,.4,-.36,2.5,.5,.22,K.roest);for(const k of[-1.2,1.2])b.doos(k,.12,0,.24,.56,.9,'#9c3d0c')});
@@ -182,7 +184,7 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
 
 // wat staat er, passend bij wat de student al heeft gedaan (bezig = de plek waar je nu bent)
 function inrichten(st,bezig){const S=DEC.plein;if(!S)return;const f=S.fig,k=st.klaar;for(const id of VOLG){f['a_'+id].zicht=!!k[id];f['v_'+id].zicht=!k[id]}
- const op=k.oplevering,werk=k.installatie||op||bezig==='oplevering';f.v_oplevering.zicht=!werk;for(const n of['bureaus','spullen','tablet'])f[n].zicht=!!werk;for(const n of['o1','o2','o3'])S.platen[n].uit=!werk;f.sigrid.zicht=!(op||bezig==='oplevering');f.sigrid2.zicht=!f.sigrid.zicht;f.noor.zicht=f.milan.zicht=!op;
+ const op=k.oplevering,werk=k.installatie||op||bezig==='oplevering';f.v_oplevering.zicht=!werk;for(const n of['bureaus','spullen','tablet'])f[n].zicht=!!werk;for(const n of['o1','o2','o3'])S.platen[n].uit=!werk;f.sigrid.zicht=!(op||bezig==='oplevering');f.sigrid2.zicht=!f.sigrid.zicht&&!druk();f.zwaai.zicht=!!op&&!druk();f.noor.zicht=f.milan.zicht=!op;
  for(const n of['sem','karin','bilal']){f[n].zicht=false;f['pc_'+n].zicht=!!k.advies}
  for(let i=0;i<4;i++)f['gevaar'+i].zicht=!k.stroom;
  draden(k.stroom?{bruin:'links',blauw:'rechts',aarde:'midden'}:{},k.stroom);for(const id of Object.keys(DELEN))zetDeel(id,false,true);
