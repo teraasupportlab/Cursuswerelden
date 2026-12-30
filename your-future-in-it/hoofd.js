@@ -4,8 +4,8 @@ const OPSLAG='yfit_wereld_v1',vraagAlles=new URLSearchParams(location.search).ha
 const leegSt=()=>({v:1,intro:false,klaar:{},gevoel:{},dag:{},aanpak:'',deur:'',deurVraag:'',mentor:'',trots:''});
 let st=leegSt();try{const o=JSON.parse(localStorage.getItem(OPSLAG));if(o&&o.v===1)st={...st,...o}}catch(e){}
 const bewaar=()=>{try{localStorage.setItem(OPSLAG,JSON.stringify(st))}catch(e){}};
-// beweging volgt de instelling van de computer, tenzij je de knop gebruikt
-let rustig=matchMedia('(prefers-reduced-motion: reduce)').matches;try{const b=localStorage.getItem(OPSLAG+'_rust');if(b)rustig=b==='1'}catch(e){}
+// beweging staat standaard aan (robots lopen); met de knop zet je hem uit, die keuze wordt bewaard
+let rustig=false;try{const b=localStorage.getItem(OPSLAG+'_rust');if(b)rustig=b==='1'}catch(e){}
 function zetRust(r,bewaren){rustig=r;document.body.classList.toggle('rustig',r);$('beweging').textContent=r?'Beweging aan':'Beweging uit';if(bewaren)try{localStorage.setItem(OPSLAG+'_rust',r?'1':'0')}catch(e){}}
 let plat=!gl,plek='plein',run=0,tijd=0,geluid=true,spreker='',spreekTot=0;
 const WIE={saartje:{naam:'sAArtje',kl:'#b81f68'},aadje:{naam:'AAdje',kl:'#0b6b73'},docent:{naam:'De docent',kl:'#5b4b8a'},bewoner:{naam:'De bewoner',kl:'#9b3f57'},collega:{naam:'Een collega',kl:'#34506f'},jij:{naam:'Jij',kl:'#167d7a'}};
