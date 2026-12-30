@@ -44,9 +44,9 @@ class Bouw{
 
 // ---------- shaders ----------
 const KOP='#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DShadow;\n';
-const LICHT=`uniform vec3 uCam,uSun;uniform vec4 uZ[4];uniform float uAlles,uDag,uMist,uT,uEigen;uniform mat4 uLVP;uniform sampler2DShadow uSh;
-float leven(vec3 p){float a=uAlles;for(int i=0;i<4;i++)a=max(a,1.-smoothstep(uZ[i].z-5.,uZ[i].z,distance(p.xz,uZ[i].xy)));return a;}
-float golf(vec3 p){float a=0.;for(int i=0;i<4;i++){float d=distance(p.xz,uZ[i].xy)-uZ[i].z+2.;a+=exp(-d*d*.5)*uZ[i].w;}return a;}
+const LICHT=`uniform vec3 uCam,uSun;uniform vec4 uZ[6];uniform float uAlles,uDag,uMist,uT,uEigen;uniform mat4 uLVP;uniform sampler2DShadow uSh;
+float leven(vec3 p){float a=uAlles;for(int i=0;i<6;i++)a=max(a,1.-smoothstep(uZ[i].z-5.,uZ[i].z,distance(p.xz,uZ[i].xy)));return a;}
+float golf(vec3 p){float a=0.;for(int i=0;i<6;i++){float d=distance(p.xz,uZ[i].xy)-uZ[i].z+2.;a+=exp(-d*d*.5)*uZ[i].w;}return a;}
 float schaduw(vec3 p,vec3 n){vec4 q=uLVP*vec4(p+n*.05,1.);vec3 s=q.xyz*.5+.5;if(s.x<0.||s.y<0.||s.x>1.||s.y>1.)return 1.;s.z-=.0012;float r=0.,k=1./2048.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)r+=texture(uSh,vec3(s.xy+vec2(x,y)*k*1.4,s.z));return r/9.;}
 vec3 hemelkleur(vec3 d){float h=clamp(d.y,0.,1.);vec3 a=mix(vec3(.42,.46,.60),vec3(.62,.83,.92),uDag),b=mix(vec3(.13,.2,.34),vec3(.12,.42,.68),uDag);vec3 c=mix(a,b,pow(h,.55));float s=max(dot(d,uSun),0.);return c+mix(vec3(.5,.3,.2),vec3(1.,.75,.4),uDag)*(pow(s,12.)*.18+pow(s,400.)*2.5);}
 vec3 toon(vec3 c){c=c*(c*2.2+.04)/(c*(c*1.95+.62)+.12);return pow(clamp(c,0.,1.),vec3(1./2.2));}
@@ -83,7 +83,7 @@ const ZON=norm([.48,.78,.52]);
 const kijk={oog:[0,1.65,22],punt:[0,1.6,0],fov:.95,schuif:0,schuifX:0,W:1,H:1,VP:null,as:null};
 let dpr=Math.min(devicePixelRatio||1,1.5),snip=null;
 function schaduwKaart(s){const c=s.midden,r=s.straal,L=look(add(c,mul(ZON,r*2)),c),o=[1/r,0,0,0,0,1/r,0,0,0,0,-2/(r*4),0,0,0,-1,1];s.lvp=mm(o,L.m);gl.bindFramebuffer(gl.FRAMEBUFFER,schF);gl.viewport(0,0,2048,2048);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(P.diep.p);gl.uniformMatrix4fv(P.diep.u.uVP,false,s.lvp);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,3);gl.bindVertexArray(s.mesh.a);gl.drawArrays(gl.TRIANGLES,0,s.mesh.n);gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
-function stel(n,s,t){const{p,u}=P[n];gl.useProgram(p);gl.uniformMatrix4fv(u.uVP,false,kijk.VP);gl.uniform3fv(u.uCam,kijk.oog);gl.uniform3fv(u.uSun,ZON);gl.uniform4fv(u.uZ,s.zones||Array(16).fill(0));gl.uniform1f(u.uAlles,s.zones?0:1);gl.uniform1f(u.uDag,s.dag??1);gl.uniform1f(u.uMist,s.mist||0);gl.uniform1f(u.uT,t);gl.uniformMatrix4fv(u.uLVP,false,s.lvp);gl.uniform1i(u.uSh,1);return u}
+function stel(n,s,t){const{p,u}=P[n];gl.useProgram(p);gl.uniformMatrix4fv(u.uVP,false,kijk.VP);gl.uniform3fv(u.uCam,kijk.oog);gl.uniform3fv(u.uSun,ZON);gl.uniform4fv(u.uZ,s.zones||Array(24).fill(0));gl.uniform1f(u.uAlles,s.zones?0:1);gl.uniform1f(u.uDag,s.dag??1);gl.uniform1f(u.uMist,s.mist||0);gl.uniform1f(u.uT,t);gl.uniformMatrix4fv(u.uLVP,false,s.lvp);gl.uniform1i(u.uSh,1);return u}
 function richtCamera(){const w=cv.clientWidth,h=cv.clientHeight,W=Math.round(w*dpr),H=Math.round(h*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}kijk.W=w;kijk.H=h;const asp=w/h,fov=asp<1?Math.min(1.35,kijk.fov*1.35):kijk.fov,T=1/Math.tan(fov/2),n=.1,f=260,s=kijk.schuif,sx=kijk.schuifX,L=look(kijk.oog,kijk.punt);kijk.as=L;kijk.tan=[asp/T,1/T];kijk.VP=mm([T/asp,0,0,0,0,T,0,0,sx,-s,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0],L.m)}
 function teken(s,t){
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,schT);gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);

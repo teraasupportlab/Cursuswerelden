@@ -36,10 +36,14 @@ function klokTijd(u,m){if(!DEC.werkdag)return;const p=DEC.werkdag.platen.klok,g=
 
 // ---------- plein ----------
 const PLEKKEN={
- lokaal:{naam:'Lokaal 2.14',sub:'Een storing uitzoeken',x:-20,z:-2,kl:K.turq},
- thuis:{naam:'ICT@home',sub:'Advies geven in een huis',x:20,z:-3,kl:K.oranje},
- werkdag:{naam:'Servicedesk',sub:'Een gewone werkdag',x:-11.5,z:-21,kl:'#8b6fd6'},
- deuren:{naam:'Drie deuren',sub:'Jouw ICT-kompas',x:8,z:-23.5,kl:'#f2c14e'}};
+ lokaal:{naam:'Lokaal 2.14',sub:'Een storing uitzoeken',x:-20,z:-2,kl:K.turq,bh:5.4},
+ thuis:{naam:'ICT@home',sub:'Advies geven in een huis',x:20,z:-3,kl:K.oranje,bh:4.6},
+ werkdag:{naam:'Servicedesk',sub:'Een gewone werkdag',x:-11.5,z:-21,kl:'#8b6fd6',bh:5.2},
+ werkplaats:{naam:'Werkplaats',sub:'Een werkplek klaarzetten',x:-17.6,z:11.4,kl:'#3fae5a',bh:5.7},
+ ailab:{naam:'AI-lab',sub:'Slim werken met AI',x:17.6,z:11.4,kl:'#4a86e8',bh:6},
+ deuren:{naam:'Drie deuren',sub:'Jouw ICT-kompas',x:8,z:-23.5,kl:'#f2c14e',bh:7.1}};
+// plekken met een opdracht (de deuren niet); na NODIG plekken gaan de deuren open
+const OPDRACHTEN=['lokaal','thuis','werkdag','werkplaats','ailab'],NODIG=3;
 for(const p of Object.values(PLEKKEN)){p.r=Math.atan2(-p.x,-p.z);const l=Math.hypot(p.x,p.z),k=(l-10)/l;p.sx=p.x*k;p.sz=p.z*k}
 function kompasTekenen(st){if(!DEC.plein)return;const p=DEC.plein.platen.kompas,c=p.cv,g=c.getContext('2d');g.clearRect(0,0,1024,1024);g.save();g.translate(512,512);g.fillStyle='#e9e6dd';g.beginPath();g.arc(0,0,505,0,7);g.fill();g.lineWidth=12;g.strokeStyle='#5d7476';g.stroke();g.lineWidth=4;g.beginPath();g.arc(0,0,400,0,7);g.stroke();
  for(let i=0;i<72;i++){const a=i*Math.PI/36,r=i%6?448:425;g.lineWidth=i%6?3:8;g.beginPath();g.moveTo(Math.cos(a)*470,Math.sin(a)*470);g.lineTo(Math.cos(a)*r,Math.sin(a)*r);g.stroke()}
@@ -67,16 +71,29 @@ function bouwPlein(){const b=new Bouw(),pl={},vl=[];
  // drie deuren
  q=PLEKKEN.deuren;b.op(q.x,0,q.z,q.r,b=>{for(let i=0;i<3;i++)b.cil(0,i*.2,-1.5,5.6-i*.5,.2,'#eeeae0',0,5.6-i*.5,40);[['#2fb39a',-2.7,.35],['#f2c14e',0,0],['#e0705f',2.7,-.35]].forEach(([kl,x,r],i)=>b.op(x,.6,i===1?-2.8:-2,r,b=>{b.doos(0,0,0,1.5,2.75,.22,'#ffffff');b.doos(0,0,.08,1.16,2.5,.14,kl,.35);b.bol(.42,1.2,.2,.07,'#ffffff',.4,1,0,1,8)}));
   for(const s of[-1,1])b.cil(s*4.7,.2,0,.16,5,'#ffffff',0,.16,14);b.doos(0,5.2,0,9.9,.7,.35,K.donker);pl.s4=maak(b,0,5.22,.19,5.6,.64,bordje('WAT PAST BIJ JOU?',{w:1024,streep:'#f2c14e'}),{gloei:.5})});
+ // werkplaats
+ q=PLEKKEN.werkplaats;b.op(q.x,0,q.z,q.r,b=>{const H=4.6,W=10.6,mu=hex('#c3cbc4');b.doos(0,0,-3,W,H,8,'#c3cbc4');
+  for(let i=0;i<3;i++){const w=W/3,x0=-W/2+w/2+i*w;b.vlak([x0-w/2,H,1],[x0+w/2,H+1.4,1],[x0+w/2,H+1.4,-7],[x0-w/2,H,-7],hex('#7f8a86'));b.vlak([x0+w/2,H,-7],[x0+w/2,H,1],[x0+w/2,H+1.4,1],[x0+w/2,H+1.4,-7],hex(K.glas),.5);for(const z of[1,-7])b.vlak([x0-w/2,H,z],[x0+w/2,H,z],[x0+w/2,H+1.4,z],[x0+w/2,H+1.4,z],mu)}
+  b.doos(-1.9,0,1.02,4.4,3.3,.1,'#7d8a90');for(let y=.25;y<3.2;y+=.3)b.doos(-1.9,y,1.08,4.3,.04,.03,'#9aa6ab');b.doos(-1.9,3.3,1.02,4.7,.2,.16,'#3fae5a');
+  b.doos(2.7,0,1.05,1.3,2.5,.12,'#ffffff');b.doos(2.7,0,1.1,1.05,2.35,.1,'#3fae5a',.25);b.bol(3.05,1.1,1.18,.05,'#ffe9b0',.4,1,0,1,8);raam(b,4.45,1.1,1.03,.9,1.3,.8);
+  b.doos(0,3.65,1.05,4.6,.8,.1,K.donker);pl.s5=maak(b,0,3.67,1.12,4.5,.74,bordje('WERKPLAATS',{streep:'#3fae5a'}),{gloei:.5});
+  b.doos(4.4,0,2.3,1.1,.14,1,K.hout);b.doos(4.3,.14,2.3,.7,.55,.7,'#c8a46e');b.doos(4.6,.69,2.4,.5,.38,.5,'#d4b27c');b.doos(4.3,.14,2.66,.7,.55,.01,'#e9dcb8')});
+ // AI-lab
+ q=PLEKKEN.ailab;b.op(q.x,0,q.z,q.r,b=>{b.doos(0,0,-3,10,5.2,8,'#eef2f8');b.doos(0,.5,1.03,8.6,3.7,.08,'#2b4470',.3);for(let i=-4;i<=4;i++)b.doos(i*1.05,.5,1.08,.05,3.7,.04,'#9fe8ff',1.2);b.doos(0,2.35,1.08,8.6,.05,.04,'#9fe8ff',1.2);
+  b.doos(0,0,1.1,1.9,2.6,.16,'#ffffff');b.doos(0,0,1.16,1.55,2.45,.12,'#bfe0ff',.6);b.doos(0,5.2,-3,10.2,.25,8.2,'#4a86e8');
+  b.bol(-2.4,5.45,-3.6,1.9,'#dfe8f7',0,1,0,.5,24);b.cil(-2.4,7.2,-3.6,.04,1.1,K.zwart);b.bol(-2.4,8.35,-3.6,.13,'#ff5a8a',2.5,1,0,1,10);
+  b.doos(0,4.32,1.06,4.4,.76,.1,K.donker);pl.s6=maak(b,0,4.34,1.13,4.3,.7,bordje('AI-LAB',{streep:'#4a86e8'}),{gloei:.5});
+  for(const s of[-1,1])plant(b,s*3.2,1.9,1.4)});
  // groen en rust
  const vrij=(x,z)=>Object.values(PLEKKEN).every(p=>Math.hypot(x-p.x,z-p.z)>10);
  for(let i=0;i<26;i++){const a=i/26*6.283+.06,r=29+(i%3)*1.6,x=Math.cos(a)*r,z=Math.sin(a)*r;if(vrij(x,z))boom(b,x,z,1.15+(i%4)*.16,i)}
  for(let i=0;i<46;i++){const a=rnd()*6.283,r=39+rnd()*28;boom(b,Math.cos(a)*r,Math.sin(a)*r,1.3+rnd()*1.1,i)}
- for(const a of[.45,1.05,2.05,2.7,-1.62])bank(b,Math.cos(a)*16.8,Math.sin(a)*16.8,Math.atan2(-Math.cos(a),-Math.sin(a)));
+ for(const a of[.45,1.05,2.05,2.7,-1.62].filter(a=>Object.values(PLEKKEN).every(p=>Math.cos(a-Math.atan2(p.z,p.x))<.93)))bank(b,Math.cos(a)*16.8,Math.sin(a)*16.8,Math.atan2(-Math.cos(a),-Math.sin(a)));
  for(let i=0;i<10;i++){const a=i/10*6.283+.16;if(Object.values(PLEKKEN).some(p=>Math.cos(a-Math.atan2(p.z,p.x))>.965)||Math.sin(a)>.96)continue;lamp(b,Math.cos(a)*12.4,Math.sin(a)*12.4)}
- for(const[x,z]of[[12,9],[-12,9],[-1.5,-17]]){b.cil(x,0,z,1.2,.55,'#e6e2d8',0,1.3,20);b.cil(x,.5,z,1.15,.07,'#5b4433',0,1.15,20);for(let i=0;i<14;i++){const a=i*2.4,r=.28*Math.sqrt(i);b.bol(x+Math.cos(a)*r,.72,z+Math.sin(a)*r,.19,['#6aa657','#f07f9c','#ffffff','#f2c14e','#78b061'][i%5],0,1,0,1,8)}}
+ for(const[x,z]of[[7,13.2],[-7,13.2],[-1.5,-17]]){b.cil(x,0,z,1.2,.55,'#e6e2d8',0,1.3,20);b.cil(x,.5,z,1.15,.07,'#5b4433',0,1.15,20);for(let i=0;i<14;i++){const a=i*2.4,r=.28*Math.sqrt(i);b.bol(x+Math.cos(a)*r,.72,z+Math.sin(a)*r,.19,['#6aa657','#f07f9c','#ffffff','#f2c14e','#78b061'][i%5],0,1,0,1,8)}}
  // stadsrand
  for(let i=0;i<44;i++){const a=i/44*6.283+rnd()*.06,r=80+rnd()*26,x=Math.cos(a)*r,z=Math.sin(a)*r,w=7+rnd()*7,h=6+rnd()*rnd()*24;b.op(x,0,z,Math.atan2(-x,-z),b=>{b.doos(0,0,0,w,h,8,['#c5ccd0','#d9cfc2','#b9c8c9','#cfc3bb'][i%4]);for(let y=1.2;y<h-1.5;y+=2.6)b.doos(0,y,4.02,w*.84,1.1,.06,'#8fb9c6',.3)})}
- DEC.plein={mesh:maakMesh(b),midden:[0,0,-4],straal:40,platen:pl,vlekken:vl,zones:Array(16).fill(0),mist:.0085,dag:0,robots:[]}}
+ DEC.plein={mesh:maakMesh(b),midden:[0,0,-4],straal:40,platen:pl,vlekken:vl,zones:Array(24).fill(0),mist:.0085,dag:0,robots:[]}}
 
 // ---------- lokaal 2.14 ----------
 function kamerSchil(b,W,D,H,vloer,wand,wandz){b.doos(0,-.3,0,W+.5,.3,D+.5,vloer);b.doos(0,0,-D/2-.12,W+.5,H,.24,wand);b.doos(-W/2-.12,0,0,.24,H,D,wandz);b.doos(0,0,-D/2+.02,W,.12,.04,'#ffffff');b.doos(-W/2+.02,0,0,.04,.12,D,'#ffffff');b.doos(0,-1.4,0,W+.5,1.1,D+.5,'#123538')}
@@ -144,4 +161,56 @@ function bouwDeuren(){const b=new Bouw(),pl={},fig={},vl=[];b.cil(0,-.5,0,7,.5,'
    const h=b.p([-.72,.1,.08]),f=new Bouw();f.doos(.72,0,0,1.44,2.98,.09,d.kl);for(const[y,k]of[[.3,1],[1.6,1.1]]){f.doos(.72,y,.05,1,k,.02,'#ffffff');f.doos(.72,y+.04,.06,.92,k-.08,.02,d.kl)}f.bol(1.28,1.35,.12,.07,'#ffffff',.2,1,0,1,10);fig[id]={mesh:maakMesh(f),x:h[0],y:h[1],z:h[2],r:d.r,r0:d.r,zicht:true}})}
  for(const s of[-1,1]){plant(b,s*5.1,-.6,1.7);vl.push(vlek(s*5.1,-.6,1.5))}
  DEC.deuren={mesh:maakMesh(b),midden:[0,.5,0],straal:9,platen:pl,vlekken:vl,robots:[],fig,plek:[[-1.5,-1.3],[1.5,-1.3]],zicht:{overzicht:[[0,2.2,5.8],[0,1.65,-2.6]],ja:[[-1.6,1.9,1.3],[-2.6,1.7,-2.6]],twijfel:[[0,1.9,1.5],[0,1.7,-3.4]],nee:[[1.6,1.9,1.3],[2.6,1.7,-2.6]]}}}
-function bouwWereld(){bouwPlein();bouwLokaal();bouwHuis();bouwDesk();bouwDeuren()}
+// ---------- werkplaats ----------
+const PC={x:-3.1,y:.9,z:-3.2};
+function werkplekScherm(s){if(!DEC.werkplaats)return;for(const k of['mon','laptop']){const p=DEC.werkplaats.platen[k],g=p.cv.getContext('2d'),w=p.cv.width,h=p.cv.height;if(s==='aan')bureaublad(g,w,h);else{g.fillStyle='#050708';g.fillRect(0,0,w,h)}upload(p.tex,p.cv)}}
+function bouwWerkplaats(){const b=new Bouw(),pl={},vl=[],fig={};kamerSchil(b,12,9,3.8,'#a7adab','#eceee8','#d3ead6');for(let i=-5;i<6;i++)b.doos(i*1.1,.001,0,.02,.004,9,'#979e9c');
+ for(const z of[-2.4,1.2])b.op(-6,0,z,Math.PI/2,b=>raam(b,0,1.1,.05,2.2,1.6,.9));
+ // gereedschapsbord
+ b.doos(-3.6,1.3,-4.46,2.8,1.3,.04,'#c9a36b');for(let i=0;i<10;i++)for(let j=0;j<4;j++)b.doos(-4.85+i*.28,1.45+j*.3,-4.43,.03,.03,.01,'#8a6b45');
+ b.staaf([-4.7,2.35,-4.41],[-4.7,1.9,-4.41],.05,'#e0705f');b.staaf([-4.7,1.9,-4.41],[-4.7,1.6,-4.41],.015,'#c0c6c9');b.staaf([-4.35,2.35,-4.41],[-4.4,1.75,-4.41],.035,'#3e6fb0');b.staaf([-4.2,2.35,-4.41],[-4.15,1.75,-4.41],.035,'#3e6fb0');
+ b.staaf([-3.7,2.4,-4.41],[-3.7,1.7,-4.41],.05,K.hout);b.doos(-3.7,2.32,-4.41,.32,.12,.06,'#55595c');b.doos(-3.1,1.85,-4.41,.55,.12,.03,'#f2c14e');
+ b.buis([-2.6,1.95,-4.44],[-2.6,1.95,-4.3],.17,'#3a7fd0',0,.17,22);b.buis([-2.6,1.95,-4.44],[-2.6,1.95,-4.28],.06,'#ffffff',0,.06,12);
+ // werkbank met open pc
+ tafel(b,-2.8,-3.1,2.6,1,0,'#c49a6c',.9);b.doos(-2.8,.25,-3.1,2.4,.04,.9,'#a37d55');b.doos(-3.5,.29,-3.1,.6,.3,.5,'#c8a46e');b.doos(-2.6,.29,-3.15,.5,.22,.4,'#d4b27c');
+ const{x:cx,y:cy,z:cz}=PC,ks='#3a3f44';b.doos(cx,cy,cz-.11,.46,.5,.02,ks);b.doos(cx,cy+.48,cz,.46,.02,.24,ks);b.doos(cx,cy,cz,.46,.02,.24,ks);for(const s of[-1,1])b.doos(cx+s*.22,cy,cz,.02,.5,.24,ks);
+ b.doos(cx,cy+.08,cz-.095,.38,.36,.01,'#2f7d4a');b.doos(cx-.06,cy+.24,cz-.065,.12,.12,.06,'#b0b6ba');b.buis([cx-.06,cy+.3,cz-.035],[cx-.06,cy+.3,cz-.02],.056,'#55595c',0,.056,18);b.buis([cx-.06,cy+.3,cz-.02],[cx-.06,cy+.3,cz-.016],.015,'#2b2f33',0,.015,10);
+ for(const x of[.08,.11])b.doos(cx+x,cy+.2,cz-.088,.016,.16,.012,'#1c1c1c');b.doos(cx+.08,cy+.205,cz-.075,.008,.15,.03,'#1f6f3a');b.doos(cx+.08,cy+.205,cz-.06,.009,.02,.004,'#d9b84a');
+ b.doos(cx-.06,cy+.13,cz-.086,.11,.024,.006,'#1c1c1c');b.doos(cx-.06,cy+.133,cz-.082,.05,.016,.002,'#ffffff');b.doos(cx,cy+.02,cz-.02,.42,.09,.18,'#22262a');b.doos(cx+.15,cy+.05,cz+.07,.08,.04,.01,'#444a50');
+ b.doos(-2.0,cy,-3.4,.5,.012,.27,'#4a5056');b.doos(-1.95,cy,-2.85,.2,.03,.12,'#1f6f3a');b.doos(-1.95,cy+.03,-2.85,.14,.002,.08,'#ffffff');b.staaf([-2.5,cy+.01,-2.75],[-2.25,cy+.01,-2.7],.025,'#e0705f');
+ const r=new Bouw();r.doos(cx+.11,cy+.205,cz-.075,.008,.15,.03,'#1f6f3a');r.doos(cx+.11,cy+.205,cz-.06,.009,.02,.004,'#d9b84a');fig.ram={mesh:maakMesh(r),x:0,z:0,r:0,zicht:false};
+ b.cil(-2.8,3.2,-3.1,.02,.6,K.zwart);b.cil(-2.8,2.95,-3.1,.26,.26,'#3fae5a',0,.06,16);b.cil(-2.8,2.93,-3.1,.21,.03,'#fff3cf',1.5,.21,16);
+ // de nieuwe werkplek
+ tafel(b,2.0,-3.4,2.4,.85,0,'#f6f0e2');stoel(b,2.0,-2.5,Math.PI,'#3fae5a');b.doos(2.0,.74,-3.62,.25,.02,.18,K.zwart);b.doos(2.0,.74,-3.66,.05,.3,.04,K.zwart);b.doos(2.0,.96,-3.68,.94,.58,.04,K.zwart);pl.mon=maak(b,2.0,.985,-3.655,.88,.52,canvas(512,300),{gloei:.95});
+ b.doos(2.75,.74,-3.5,.24,.05,.13,'#2b3235');pl.laptop=laptop(b,1.35,.74,-3.3,.2,canvas(256,160),{w:.44});b.doos(2.0,.74,-3.1,.5,.02,.16,'#e9ecee');b.bol(2.45,.745,-3.05,.035,'#e9ecee',0,.6,0,.5,8);
+ b.doos(2.9,.25,-4.49,.32,.12,.03,'#ffffff');b.doos(2.83,.28,-4.47,.05,.05,.01,'#333333');b.bol(2.97,.31,-4.47,.025,'#555555',0,1,0,1,8);
+ const k=new Bouw();for(const[pts,kl]of[[[[2.0,1.1,-3.7],[2.0,.78,-3.75],[2.65,.77,-3.55]],K.zwart],[[[1.6,.75,-3.45],[2.2,.75,-3.6],[2.64,.76,-3.5]],'#8b9499'],[[[2.86,.76,-3.52],[2.95,.75,-3.85],[2.84,.3,-4.42]],'#3a7fd0'],[[[2.86,.75,-3.47],[3.05,.74,-3.7],[2.98,.32,-4.42]],'#23282b']])for(let i=1;i<pts.length;i++)k.staaf(pts[i-1],pts[i],.018,kl);
+ k.doos(2.76,.765,-3.432,.03,.01,.005,'#5dff8f',3);fig.kabels={mesh:maakMesh(k),x:0,z:0,r:0,zicht:false};
+ // kast met onderdelen en dozen
+ b.op(4.7,0,-4.1,0,b=>{for(const s of[-.7,.7])b.doos(s,0,0,.05,2.2,.5,'#6b7378');for(const y of[.1,.8,1.5,2.15])b.doos(0,y,0,1.45,.04,.5,'#8a9399');for(let i=0;i<5;i++)for(let j=0;j<3;j++)b.doos(-.55+i*.27,.14+j*.7,.02,.22,.18+(i+j)%2*.08,.36,['#3fae5a','#4a86e8','#f2c14e','#e0705f','#c8a46e'][(i+j*2)%5])});
+ b.doos(4.4,0,-1.7,.9,.6,.7,'#c8a46e');b.doos(4.4,.6,-1.7,.62,.4,.5,'#d4b27c');b.doos(4.4,.601,-1.7,.9,.004,.08,'#e9dcb8');b.doos(4.4,1.001,-1.7,.62,.004,.08,'#e9dcb8');b.doos(3.6,0,-1.2,.6,.12,.45,'#d4b27c');
+ plant(b,-5.2,-3.9,1.4);vl.push(vlek(-2.8,-3.1,3.2,1.6),vlek(2.0,-3.2,3,1.6),vlek(4.4,-1.7,1.4),vlek(-5.2,-3.9,1.2));
+ const f=new Bouw();persoon(f,0,0,0,{shirt:'#3fae5a',haar:'#2a1d16',lang:1,huid:'#c98f68',arm:'voor'});fig.collega={mesh:maakMesh(f),x:.4,z:-1.4,r:.1,zicht:false};
+ DEC.werkplaats={mesh:maakMesh(b),midden:[0,.5,-.5],straal:9.2,platen:pl,vlekken:vl,robots:[],fig,plek:[[-1.25,-3.6],[-.2,-3.9]],zicht:{overzicht:[[.2,2.3,4.8],[0,1.05,-2.8]],pc:[[-2.85,1.5,-2.0],[-3.1,1.08,-3.25]],bureau:[[1.75,1.6,-.5],[2.1,.95,-3.5]],collega:[[.4,1.7,2.0],[.4,1.3,-1.4]]}};werkplekScherm('uit')}
+
+// ---------- AI-lab ----------
+function regelsVan(g,t,max){const w=t.split(' '),r=[];let s='';for(const x of w){const n=s?s+' '+x:x;if(g.measureText(n).width>max&&s){r.push(s);s=x}else s=n}if(s)r.push(s);return r}
+// het grote scherm: vraag rechts, antwoord links; o.mark = regels die rood worden
+function aiScherm(v,a,o={}){if(!DEC.ailab)return;const p=DEC.ailab.platen.chat,c=p.cv,g=c.getContext('2d'),W=c.width,H=c.height;g.fillStyle='#0f1a2e';g.fillRect(0,0,W,H);g.fillStyle='#16284a';g.fillRect(0,0,W,58);g.fillStyle='#9fe8ff';g.textBaseline='alphabetic';g.textAlign='left';g.font='700 28px "Segoe UI",sans-serif';g.fillText('AI-assistent',28,39);g.fillStyle='#5dff8f';g.beginPath();g.arc(W-40,29,9,0,7);g.fill();
+ if(!v){g.fillStyle='#6f86ad';g.font='400 30px "Segoe UI",sans-serif';g.textAlign='center';g.fillText('Stel hier je vraag…',W/2,H/2);upload(p.tex,c);return}
+ let y=76;g.font='400 27px "Segoe UI",sans-serif';const rv=regelsVan(g,v,640),bw=Math.max(...rv.map(s=>g.measureText(s).width))+36;g.fillStyle='#4a86e8';g.beginPath();g.roundRect(W-28-bw,y,bw,rv.length*34+20,16);g.fill();g.fillStyle='#fff';rv.forEach((s,i)=>g.fillText(s,W-10-bw,y+37+i*34));y+=rv.length*34+30;
+ const regels=[];(a||[]).forEach((t,i)=>regelsVan(g,t,920).forEach(s=>regels.push([s,(o.mark||[]).includes(i)])));const bh=regels.length*33+22;g.fillStyle='#eef3fb';g.beginPath();g.roundRect(24,y,970,Math.min(bh,H-y-12),16);g.fill();
+ regels.forEach(([s,m],i)=>{const yy=y+36+i*33;if(yy>H-16)return;g.fillStyle=m?'#c0392b':'#13233f';g.fillText(s,42,yy);if(m){const w=g.measureText(s).width;g.fillRect(42,yy-9,w,3)}});upload(p.tex,c)}
+function bouwAilab(){const b=new Bouw(),pl={},vl=[],fig={};kamerSchil(b,12,9,4,'#7c8797','#eef2f8','#dbe5fb');for(const x of[-3,0,3])b.doos(x,.002,0,.05,.004,9,'#7fe9ff',1.1);
+ b.doos(0,1.45,-4.47,4.3,2.45,.06,'#151a22');pl.chat=maak(b,0,1.52,-4.43,4.1,2.31,canvas(1024,576),{gloei:.95});
+ pl.bord=maak(b,-4,2.95,-4.46,2.2,.55,bordje('AI-LAB',{streep:'#4a86e8'}),{gloei:.6});
+ const pc=canvas(300,400),pg=pc.getContext('2d');pg.fillStyle='#16284a';pg.fillRect(0,0,300,400);pg.textAlign='center';['VRAGEN','NAKIJKEN','VERBETEREN'].forEach((t,i)=>{pg.fillStyle=['#9fe8ff','#ffd166','#ff8fc4'][i];pg.font='800 40px "Segoe UI",sans-serif';pg.fillText(t,150,110+i*110)});pl.poster=maak(b,-4,.95,-4.46,1.2,1.6,pc);
+ for(const z of[-2.2,1.4])b.op(-6,0,z,Math.PI/2,b=>raam(b,0,1.1,.05,2.2,1.7,.9));
+ b.doos(4.8,0,-3.9,.8,2.2,.9,'#1d232b');for(let i=0;i<8;i++)for(let j=0;j<3;j++)b.doos(4.6+j*.2,.3+i*.24,-3.44,.08,.03,.01,['#5dff8f','#7fe9ff','#4a86e8'][(i+j)%3],2.5);
+ b.cil(-3.2,0,-.5,.08,.72,'#c0c6c9');b.cil(-3.2,.72,-.5,.85,.05,'#ffffff',0,.85,28);laptop(b,-3.5,.77,-.3,.6,null,{w:.36});laptop(b,-2.85,.77,-.75,-2.6,null,{w:.36});for(const[x,z]of[[-4.1,-.1],[-2.3,-1],[-3,.4]])b.cil(x,0,z,.2,.46,'#4a86e8',0,.2,16);
+ b.bol(-4.7,.3,2.4,.5,'#f2c14e',0,.6,0,1,14);b.bol(-3.7,.3,3.1,.48,'#e5408f',0,.6,0,1,14);
+ tafel(b,3.1,-.9,1.8,.8,-.2,'#f6f0e2');const lc=canvas(256,160),lg=lc.getContext('2d');lg.fillStyle='#fff';lg.fillRect(0,0,256,160);lg.fillStyle='#1f7a4a';lg.fillRect(0,0,256,22);lg.fillStyle='#fff';lg.font='700 14px "Segoe UI",sans-serif';lg.fillText('Klanten.xlsx',8,16);lg.fillStyle='#cfd8da';for(let i=0;i<7;i++){lg.fillRect(8,30+i*18,70,10);lg.fillRect(86,30+i*18,90,10);lg.fillRect(184,30+i*18,62,10)}pl.lapc=laptop(b,3.1,.74,-1.0,-.2,lc,{w:.44});stoel(b,3.2,-.1,Math.PI-.2,'#4a86e8');
+ plant(b,5.2,1.5,1.5);plant(b,-5.3,-3.9,1.4);vl.push(vlek(-3.2,-.5,2.4),vlek(3.1,-.9,2.4,1.5),vlek(4.8,-3.9,1.3),vlek(5.2,1.5,1.2));
+ const f=new Bouw();persoon(f,0,0,0,{shirt:'#e9b949',haar:'#171310',huid:'#8d5a3b',arm:'voor',bril:1});fig.collega={mesh:maakMesh(f),x:2.4,z:-.3,r:-.4,zicht:false};
+ DEC.ailab={mesh:maakMesh(b),midden:[0,.5,-.5],straal:9.4,platen:pl,vlekken:vl,robots:[],fig,plek:[[-2.6,-3.4],[-1.75,-3.75]],zicht:{overzicht:[[0,2.3,5.6],[-.2,1.6,-3]],scherm:[[0,2.5,1.2],[0,2.6,-4.4]],collega:[[1.0,1.7,2.0],[2.5,1.25,-.6]]}};aiScherm()}
+function bouwWereld(){bouwPlein();bouwLokaal();bouwHuis();bouwDesk();bouwWerkplaats();bouwAilab();bouwDeuren()}

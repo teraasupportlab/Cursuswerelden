@@ -1,14 +1,17 @@
 'use strict';
 // De inhoud: wat je op elke plek doet. Teksten kun je hier aanpassen.
 const VERHAAL={};
-const ACT={lokaal:'Een storing uitzoeken',thuis:'Iemand advies geven over ICT',boos:'Iemand helpen die haast heeft of boos is',herhaal:'Vaker hetzelfde uitleggen',plan:'Werk inschatten en plannen',vol:'Doorgaan als iets niet meteen lukt',reg:'Meldingen netjes vastleggen'};
+const ACT={lokaal:'Een storing uitzoeken',thuis:'Iemand advies geven over ICT',boos:'Iemand helpen die haast heeft of boos is',herhaal:'Vaker hetzelfde uitleggen',plan:'Werk inschatten en plannen',vol:'Doorgaan als iets niet meteen lukt',reg:'Meldingen netjes vastleggen',bouw:'Apparaten aansluiten en in een computer kijken',volg:'Stappen in een logische volgorde zetten',check:'Een fout vinden in een antwoord',ai:'Werken met AI en andere software'};
 const GEV={ja:'Gaf energie',mwah:'Ging wel',nee:'Liever niet'};
+// kort moment na een opdracht: hoe voelde dit?
+async function voelMoment(id,t){const a=await kies('jij',t||'Hoe was dit voor jou?',[GEV.ja,GEV.mwah,GEV.nee],{stap:'Even voelen',kolom:false});st.dag[id]=['ja','mwah','nee'][a];bewaar()}
 const lijst=(titel,items)=>{const u=el('ul',{},...items.map(t=>el('li',{tekst:t})));return el('div',{cls:'notitie'},el('b',{tekst:titel}),u)};
 
 VERHAAL.intro=async()=>{
  await zeg('saartje','Hoi! Ik ben sAArtje. Ik kijk eerst goed en stel vragen. Daarna doe ik pas iets.');
  await zeg('aadje','En ik ben AAdje! Ik wil meteen beginnen. Dat gaat soms mis, maar ik leer er veel van.');
- await zeg('saartje','Op dit plein ontdek je of ICT bij jou past. Er zijn drie plekken waar je zelf iets doet. Elke plek die je afrondt, gaat een stuk van de wereld aan.\nDaarna kies je een van de drie deuren. Geen deur is fout.');
+ await zeg('saartje','Op dit plein ontdek je of ICT bij jou past. Er zijn vijf plekken waar je zelf iets doet. Elke plek die je afrondt, gaat een stuk van de wereld aan.\nNa drie plekken gaan de deuren open. Daar kies je wat bij jou past. Geen deur is fout.');
+ await zeg('aadje','Niet alle plekken zie je meteen. Kijk ook even naar links en rechts! Of kies een plek onderin het scherm.');
  st.intro=true;bewaar();dicht()};
 
 // korte terugblik na elke plek
@@ -59,7 +62,7 @@ VERHAAL.thuis=async()=>{const S=n=>`Stap ${n} van 5`,toonB=z=>{if(DEC.thuis)DEC.
 
 // ---------- 3. een gewone werkdag ----------
 VERHAAL.werkdag=async()=>{const D=DEC.werkdag,S=t=>t,wie=id=>{if(!D)return;for(const[k,f]of Object.entries(D.fig))f.zicht=k===id};
- const klok=(u,m)=>klokTijd(u,m);const voel=async(id,t)=>{const a=await kies('jij',t||'Hoe was dit voor jou?',[GEV.ja,GEV.mwah,GEV.nee],{stap:'Even voelen',kolom:false});st.dag[id]=['ja','mwah','nee'][a];bewaar()};
+ const klok=(u,m)=>klokTijd(u,m);const voel=voelMoment;
  klok(8,30);await zeg('saartje','Half negen. Vandaag werk je op de servicedesk. We laten je een gewone dag zien, ook de minder leuke momenten. Die horen er ook bij.',{stap:S('08:30')});
  await zeg('aadje','Doe wat jij zou doen. Je krijgt geen punten. Na elk moment vragen we hoe het voelde.',{stap:S('08:30'),knop:'Aan het werk'});
  // boos
@@ -90,18 +93,86 @@ VERHAAL.werkdag=async()=>{const D=DEC.werkdag,S=t=>t,wie=id=>{if(!D)return;for(c
  await zeg('saartje','Opgeslagen. Het is geen spannend werk, maar morgen kan een collega precies zien wat er was. En zo zie je welk probleem steeds terugkomt.',{stap:S('16:10')});await voel('reg');
  klok(16,30);zicht('overzicht');await zeg('aadje','Half vijf, de dag zit erop! Niet elke dag is zo vol. Maar mensen helpen, zoeken, plannen en opschrijven hoort er echt bij.',{stap:S('16:30')});
  await terugblik('werkdag','aadje','Denk aan de hele dag. Hoe was die voor jou?');
- afronden('werkdag','saartje','De servicedesk is aan! Je weet nu hoe een gewone dag kan zijn.\nHeb je alle drie de plekken gehad? Dan gaan de deuren voor je open.')};
+ afronden('werkdag','saartje','De servicedesk is aan! Je weet nu hoe een gewone dag kan zijn.\nNa drie plekken gaan de deuren voor je open. Je mag ook eerst alle vijf doen.')};
+
+// zet stappen op volgorde: klik ze aan van eerste naar laatste; check() geeft een tip terug als het nog niet klopt
+function volgorde(wie,tekst,stappen,check,stap){return new Promise(ok=>{const r=run,gekozen=[],ol=el('ol',{'aria-live':'polite'}),mis=el('span',{cls:'mis',role:'status'}),mix=stappen.map((_,i)=>i).sort((a,b)=>(a*7+3)%stappen.length-(b*7+3)%stappen.length);
+ const bron=el('div',{cls:'bron'},...mix.map(i=>el('button',{type:'button',tekst:stappen[i],onclick:e=>{gekozen.push(i);e.currentTarget.disabled=true;ol.append(el('li',{tekst:stappen[i]}));mis.textContent=''}})));
+ const opnieuw=()=>{gekozen.length=0;ol.replaceChildren();for(const b of bron.children)b.disabled=false;mis.textContent=''};
+ paneel(wie,[el('p',{tekst}),el('div',{cls:'volg'},bron,ol)],[knop('Klaar',()=>{if(gekozen.length<stappen.length){mis.textContent='Zet eerst alle stappen in je lijst.';return}const f=check(gekozen);if(f){mis.textContent=f;return}zolang(r,ok)()},'hoofd'),knop('Opnieuw',opnieuw),mis],{stap,groot:true})})}
+
+// ---------- 4. werkplaats ----------
+VERHAAL.werkplaats=async()=>{const S=n=>`Stap ${n} van 5`,D=DEC.werkplaats;if(D)for(const k of['kabels','ram','collega'])D.fig[k].zicht=false;werkplekScherm('uit');
+ await zeg('saartje','Dit is de werkplaats. Morgen begint er een nieuwe collega, en de werkplek moet dan klaar zijn. Dat is echt werk voor een Medewerker ICT.',{stap:S(1)});
+ await zeg('aadje','Ik pak alles meteen uit en sluit het aan. Hoe moeilijk kan het zijn?',{stap:S(1),extra:el('p',{cls:'klein',tekst:'Werk je met z’n tweeën? Eén leest voor, de ander kiest. Wissel na elke stap.'})});
+ // kabels
+ zicht('bureau');const K4=[['Beeldscherm aan het dockingstation','HDMI'],['Laptop aan het dockingstation','USB-C'],['Dockingstation aan het internet (in de muur)','Netwerkkabel'],['Dockingstation aan het stopcontact','Stroomkabel']],opt=['HDMI','USB-C','Netwerkkabel','Stroomkabel'].map(t=>[t,t]),ant={};
+ await vul('saartje',[el('p',{tekst:'Een dockingstation is een soort verdeelstekker voor je laptop. Eén kabel gaat naar de laptop, en de rest zit aan het dockingstation. Welke kabel hoort bij elke aansluiting?'}),lijst('Spiekbriefje',['HDMI: plat en breed, voor beeld en geluid','USB-C: klein en ovaal, voor stroom, beeld en gegevens in één kabel','Netwerkkabel: met een klikje, voor internet via de kabel','Stroomkabel: voor de adapter, zodat er stroom op komt']),...K4.map(([t],i)=>keuzeRij('kab'+i,t,opt,w=>ant[i]=w))],'Aansluiten',()=>{if(Object.keys(ant).length<4)return'Kies bij elke aansluiting een kabel.';const f=K4.findIndex(([,g],i)=>ant[i]!==g);return f<0?'':`Kijk nog eens naar: ${K4[f][0].toLowerCase()}. Het spiekbriefje helpt.`},{stap:S(2),groot:true});
+ toon('goed');if(D)D.fig.kabels.zicht=true;werkplekScherm('aan');
+ await zeg('aadje','Alles zit vast en het scherm gaat aan! Het lampje van het dockingstation brandt groen.',{stap:S(2)});
+ // binnenkant
+ zicht('pc');await zeg('saartje','Nog iets. De oude pc van de afdeling is heel traag. We hebben hem alvast opengemaakt, met de stekker eruit. Weet jij wat erin zit?',{stap:S(3),knop:'Kijken'});
+ await new Promise(ok=>{const r=run;let n=0;const{x:cx,y:cy,z:cz}=PC,P=[['Processor',[cx-.06,cy+.3,cz+.02],'De processor (CPU), onder de koeler met ventilator. Die rekent alles uit. Hij wordt warm, daarom zit er een ventilator op.'],['Werkgeheugen',[cx+.095,cy+.3,cz+.02],'Het werkgeheugen (RAM). Hierin staan de programma’s die nu open zijn. Er zit één latje in, en er is nog een plek vrij.'],['SSD',[cx-.06,cy+.13,cz+.02],'De SSD. Hierop staan Windows en je bestanden, ook als de computer uit staat.'],['Voeding',[cx+.12,cy+.05,cz+.09],'De voeding. Die maakt van de stroom uit het stopcontact de juiste stroom voor alle onderdelen.']];
+  const zet=t=>paneel('saartje',[el('p',{tekst:t}),el('p',{cls:'telling',tekst:`Bekeken: ${n} van 4`})],[],{stap:S(3)});
+  setPunten(P.map(([label,pos,t])=>({label,pos,soort:'zoek',fn:p=>{if(r!==run||p.klaar)return;p.klaar=true;p.b.classList.add('af');p.b.disabled=true;n++;toon('goed');zet(t);if(n===4)setTimeout(()=>r===run&&ok(),rustig?300:2600)}})));zet('Klik op de vier onderdelen in de computer.')});setPunten([]);
+ const meter=(t,v)=>el('div',{cls:'meter'},el('span',{tekst:t}),el('i',{style:`--v:${v}%`,'aria-hidden':'true'}),el('b',{tekst:v+'%'}));
+ await vraag('aadje','Ik heb Taakbeheer geopend terwijl de collega werkt. Wat zou jij vervangen of erbij zetten?',['Een snellere processor','Extra werkgeheugen','Een grotere SSD'],1,['De processor heeft het rustig: 28%. Een nieuwe kost veel geld en helpt hier niet.','Het geheugen zit bijna vol: 97%. Dan moet de computer steeds gegevens wegzetten en terughalen, en wordt hij traag. Er is nog een plek vrij voor een tweede latje.','De SSD heeft het rustig: 12%. Meer ruimte maakt de computer niet sneller.'],{stap:S(3),extra:el('div',{cls:'taak'},el('b',{tekst:'Taakbeheer'}),meter('Processor',28),meter('Geheugen',97),meter('Schijf (SSD)',12),meter('Netwerk',3))});
+ if(D){D.fig.ram.zicht=true;if(!plat&&!rustig)snip={t:tijd,p:[PC.x,1.2,PC.z]}}toon('aan');
+ await zeg('saartje','Het tweede latje zit erin, en de pc start een stuk sneller.\nJe keek eerst naar de gegevens en koos daarna. Zo koop je niets wat niet nodig is.',{stap:S(3)});
+ await voelMoment('bouw','Kabels aansluiten en in een computer kijken. Hoe was dat voor jou?');
+ // volgorde
+ zicht('bureau');const ST=['Laptop aanzetten en met het netwerk verbinden','Windows-updates installeren en opnieuw opstarten','Aanmelden met het werkaccount van de collega','Office en de andere programma’s installeren','Testen: inloggen, mailen en iets printen'];
+ await volgorde('aadje','Nu de software. Zet de stappen in een logische volgorde. Klik ze aan, van eerste naar laatste.',ST,o=>{const p=i=>o.indexOf(i);if(o[0]!==0)return'Bijna alles komt van internet: updates en programma’s. Wat moet er dus eerst?';if(o[4]!==4)return'Testen doe je pas als alles erop staat. Anders moet je twee keer testen.';if(p(3)<p(1)||p(3)<p(2))return'Programma’s installeer je pas als Windows bijgewerkt is en het account van de collega werkt. Dan komt Office meteen op het juiste account.';return''},S(4));
+ toon('goed');await zeg('saartje','Logisch! Updates en aanmelden mogen ook andersom. Het gaat erom dat je eerst de basis legt en pas aan het eind test.\nDit lijkt op wat je bij Software installeren met je eigen laptop doet.',{stap:S(4)});
+ await voelMoment('volg','Stappen in een logische volgorde zetten. Hoe was dat voor jou?');
+ // overdracht
+ if(D)D.fig.collega.zicht=true;zicht('collega');await zeg('collega','Goedemorgen! Ik ben de nieuwe collega. Is mijn werkplek klaar?',{stap:S(5)});
+ await vraag('saartje','Wat geef je de nieuwe collega mee?',['Een briefje met het wachtwoord, zodat het makkelijk is','“Alles werkt. Bij vragen kun je de servicedesk bellen.”','Je laat zien hoe het dockingstation werkt, kijkt of inloggen lukt en vertelt waar de servicedesk zit'],2,['Een wachtwoord op papier kan iedereen lezen. De collega kiest bij de eerste keer inloggen zelf een nieuw wachtwoord.','Vriendelijk, maar de collega weet nog niet hoe alles werkt. Even samen kijken scheelt straks vragen.','Zo weet de collega waar die aan toe is, en controleer je samen of alles werkt. Ook dat is communiceren.'],{stap:S(5),na:'saartje'});
+ await zeg('collega','Top, alles doet het. Zelfs de printer!',{stap:S(5)});zicht('overzicht');
+ await terugblik('werkplaats','aadje','Je hebt een werkplek klaargezet: kabels, onderdelen, software en uitleg. Hoe was dat?');
+ afronden('werkplaats','aadje','De werkplaats is aan! Handen uit de mouwen, maar wel eerst nadenken. Zo werkt een goede ICT’er.')};
+
+// ---------- 5. AI-lab ----------
+VERHAAL.ailab=async()=>{const S=n=>`Stap ${n} van 5`,D=DEC.ailab;if(D)D.fig.collega.zicht=false;aiScherm();
+ await zeg('aadje','Welkom in het AI-lab! Met AI hoef ik nooit meer zelf te schrijven. Ik vraag gewoon iets en plak het antwoord erin.',{stap:S(1)});
+ await zeg('saartje','AI is handig gereedschap. Maar jij blijft verantwoordelijk voor wat je doorstuurt.\nDe opdracht: een klant vraagt om een korte uitleg. Hoe maak ik een sterk wachtwoord? Je mag AI gebruiken.',{stap:S(1),knop:'Aan de slag'});
+ // vraag kiezen
+ zicht('scherm');const PR=[['wachtwoord',['Een wachtwoord is een geheime reeks tekens waarmee je toegang krijgt tot een account of apparaat. Wachtwoorden worden al heel lang gebruikt, bijvoorbeeld door soldaten bij een poort…']],['Schrijf een uitleg over wachtwoorden.',['Wachtwoorden worden opgeslagen als hash. De sterkte hangt af van de entropie, uitgedrukt in bits. Bij een brute-force-aanval probeert een aanvaller alle combinaties…']],['Schrijf 5 korte stappen voor een klant zonder ICT-kennis: hoe maak ik een sterk wachtwoord? Gebruik eenvoudige woorden.',['1. Gebruik minstens 12 tekens.','2. Maak een zin van losse woorden…']]];
+ const UIT=['Je krijgt uitleg over wát een wachtwoord is. Daar heeft de klant niets aan. De AI wist niet wat je wilde.','Het klopt wel, maar het is veel te moeilijk voor de klant. Woorden als hash en entropie kent bijna niemand.','Je zegt voor wie het is, wat je wilt en hoe het eruit moet zien. Nu krijg je bruikbare stappen. Een goede vraag geeft een beter antwoord.'];
+ for(;;){const i=await kies('aadje','Welke vraag stel jij aan de AI? Kijk wat er op het grote scherm verschijnt.',PR.map(p=>p[0]),{stap:S(2)});aiScherm(PR[i][0],PR[i][1]);if(i===2){toon('goed');await zeg('saartje',UIT[i],{stap:S(2)});break}await zeg('saartje',UIT[i],{stap:S(2),knop:'Andere vraag'})}
+ // nakijken
+ const AN=['Gebruik minstens 12 tekens.','Maak een zin van losse woorden, zoals fiets-regen-koffie-7.','Gebruik overal hetzelfde wachtwoord, dan vergeet je het niet.','Zet tweestapsverificatie aan. Dan heb je ook je telefoon nodig om in te loggen.','Vergeten? Stuur je wachtwoord naar de servicedesk, dan kijken zij mee.','Een wachtwoordmanager onthoudt al je wachtwoorden veilig.'],FOUT=[2,4],nr=l=>l.map((t,i)=>`${i+1}. ${t}`);
+ aiScherm(PR[2][0],nr(AN));
+ for(;;){const gek=new Set();await new Promise(ok=>{const r=run,mis=el('span',{cls:'mis',role:'status'}),rij=el('div',{cls:'regels'},...AN.map((t,i)=>el('button',{type:'button','aria-pressed':'false',onclick:e=>{if(gek.has(i))gek.delete(i);else gek.add(i);e.currentTarget.setAttribute('aria-pressed',gek.has(i));mis.textContent=''}},el('b',{tekst:(i+1)+'. '}),t)));
+   paneel('saartje',[el('p',{tekst:'Dit is het antwoord van de AI. Er staan twee tips in die gevaarlijk zijn voor de klant. Klik de twee foute tips aan.'}),rij],[knop('Nakijken',()=>{if(gek.size!==2){mis.textContent='Kies precies twee tips.';return}zolang(r,ok)()},'hoofd'),mis],{stap:S(3),groot:true})});
+  const n=FOUT.filter(i=>gek.has(i)).length;aiScherm(PR[2][0],nr(AN),{mark:[...gek]});
+  if(n===2){toon('goed');await zeg('saartje','Allebei gevonden!\nTip 3: als één wachtwoord uitlekt, kunnen anderen in al je accounts. Gebruik dus overal een ander wachtwoord.\nTip 5: een servicedesk vraagt nooit om je wachtwoord. Zo’n vraag is vaak oplichting.',{stap:S(3)});break}
+  await zeg('aadje',n===1?'Eén fout heb je gevonden, de andere nog niet. Lees elke tip en vraag je af: is dit veilig voor de klant?':'Die twee kloppen wel. Zoek de tips die de klant juist in gevaar brengen.',{stap:S(3),knop:'Nog een keer'});aiScherm(PR[2][0],nr(AN))}
+ await zeg('aadje','Oei. Ik had het zo gekopieerd, met fouten en al. AI klinkt heel zeker, ook als het niet klopt.',{stap:S(3)});
+ await voelMoment('check','Een antwoord nakijken en fouten zoeken. Hoe was dat voor jou?');
+ // privacy
+ if(D)D.fig.collega.zicht=true;zicht('collega');await zeg('collega','Handig, die AI! Ik wil onze klanten een mailtje sturen. Ik plak de hele klantenlijst erin, met namen, adressen en telefoonnummers. Dan schrijft de AI alle mails voor me.',{stap:S(4)});
+ await vraag('saartje','Wat zeg jij?',['“Goed idee, dat scheelt veel tijd.”','“Niet doen. Gegevens van klanten horen niet in een openbare AI. Laat de AI één voorbeeldmail maken zonder namen, of gebruik software die jullie organisatie heeft goedgekeurd.”','“Doe maar, maar wis het gesprek daarna.”'],1,['Wat je in een openbare AI plakt, gaat naar een ander bedrijf en kan daar bewaard worden. De klanten hebben daar geen toestemming voor gegeven. Dat mag niet volgens de privacywet (AVG).','Precies. De AI helpt met de tekst, en de gegevens van de klanten blijven binnen de organisatie. Dat hoort bij goed werken met software.','Wissen helpt dan niet meer: de gegevens zijn al naar de AI-dienst gestuurd. Ze waren al buiten de organisatie.'],{stap:S(4),na:'saartje'});
+ await zeg('collega','O, daar had ik niet bij stilgestaan. Ik laat de AI één voorbeeldmail maken, zonder namen.',{stap:S(4)});
+ // zelf afmaken
+ if(D)D.fig.collega.zicht=false;zicht('scherm');const goed=AN.filter((_,i)=>!FOUT.includes(i)),tip=el('textarea',{id:'aitip',rows:3,maxlength:300});
+ await vul('aadje',[el('p',{tekst:'Nu maak jij het af. Schrijf in je eigen woorden de tip die jij het belangrijkst vindt. Kort en duidelijk, voor iemand zonder ICT-kennis.'}),el('label',{for:'aitip',tekst:'Mijn tip voor de klant'}),tip],'Klaar',()=>tip.value.trim().length<10?'Schrijf minstens één korte zin.':'',{stap:S(5)});
+ aiScherm(PR[2][0],[...nr(goed),'Tip van mij: '+tip.value.trim()]);toon('goed');
+ await zeg('saartje','Mooi! De AI hielp met het begin. Jij stelde een goede vraag, haalde de fouten eruit en maakte het af. Zo gebruik je AI slim.',{stap:S(5)});
+ await voelMoment('ai','Werken met AI: een vraag stellen, nakijken en zelf afmaken. Hoe was dat voor jou?');zicht('overzicht');
+ await terugblik('ailab','saartje','Je hebt met AI gewerkt én opgelet wat er misging. Hoe was dat?');
+ afronden('ailab','saartje','Het AI-lab is aan! Software en AI veranderen steeds. Nieuwsgierig blijven en goed nakijken blijft altijd werk voor mensen.')};
 
 // ---------- kompas en deuren ----------
 const alleGevoel=()=>({lokaal:st.gevoel.lokaal?.leuk,thuis:st.gevoel.thuis?.leuk,...st.dag});
 function kompasVak(){const g=alleGevoel();return el('div',{cls:'kompas'},...Object.entries(GEV).map(([k,t])=>{const l=Object.keys(ACT).filter(a=>g[a]===k);return el('div',{cls:'vak '+k},el('b',{tekst:t}),l.length?el('ul',{},...l.map(a=>el('li',{tekst:ACT[a]}))):el('p',{cls:'leeg',tekst:'Niets'}))}))}
-const PLEKNAAM={lokaal:'lokaal 2.14',thuis:'het huis',werkdag:'de servicedesk'};
+const PLEKNAAM={lokaal:'lokaal 2.14',thuis:'het huis',werkdag:'de servicedesk',werkplaats:'de werkplaats',ailab:'het AI-lab'};
 const opsom=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' en '+l.at(-1);
 function kompasZinnen(){const z=[],e=Object.entries(st.gevoel),v=e.filter(([,g])=>g.vaker==='ja').map(([k])=>PLEKNAAM[k]),d=e.filter(([,g])=>g.lukt==='door').map(([k])=>PLEKNAAM[k]),s=e.filter(([,g])=>g.lukt==='stop').map(([k])=>PLEKNAAM[k]);if(v.length)z.push(`Wat je deed bij ${opsom(v)}, wil je vaker doen.`);if(d.length)z.push(`Bij ${opsom(d)} lukte nog niet alles, maar je wilde doorgaan. Wat nog niet lukt, kun je leren.`);if(s.length)z.push(`Bij ${opsom(s)} wilde je liever stoppen. Praat daar eens over met je SLB’er.`);if(st.aanpak)z.push({kijken:'Bij een storing keek je eerst.',doen:'Bij een storing wilde je meteen iets doen.',vragen:'Bij een storing stelde je eerst een vraag.'}[st.aanpak]);return z}
 const DVR={ja:{wie:'aadje',t:'Mooi! Dan begint het nu echt.',v:'Wat wil je als eerste leren of kunnen?',m:['Hoe pak ik mijn eerste periode goed aan?','Waar kan ik extra oefenen?','Welke ICT-richting past bij mij?']},twijfel:{wie:'saartje',t:'Twijfelen mag. Je hoeft het nog niet te weten. Wel helpt het om te weten waaróver je twijfelt.',v:'Wat wil je nog uitproberen of weten voordat je kiest?',m:['Kan ik een dag meelopen met iemand in de ICT?','Is al het werk in de ICT zoals op de servicedesk?','Wat als ik het later toch niet leuk vind?']},nee:{wie:'saartje',t:'Dapper dat je dit kiest. Nu ontdekken wat niet past, is ook winst. Het hoeft vandaag nog geen besluit te zijn.',v:'Wat vond je vandaag wel leuk om te doen?',m:['Welke opleidingen passen beter bij wat ik leuk vind?','Kan ik bij een andere opleiding meekijken?','Hoe vertel ik dit thuis?']}};
 VERHAAL.deuren=async()=>{const z=kompasZinnen(),g=alleGevoel();const D=DEC.deuren;if(D)for(const f of Object.values(D.fig))f.open=false;
  await zeg('saartje','Dit is het kompas. Het vertelt niet of jij een ICT’er bent. Dat kan een computer niet weten.\nHet laat alleen zien wat jij zelf hebt gezegd.',{knop:'Laat mijn kompas zien'});
- if(!Object.values(g).some(Boolean)){await zeg('aadje','Je kompas is nog leeg. Bezoek eerst de drie plekken op het plein.',{knop:'Terug naar het plein'});plein();return}
+ if(!Object.values(g).some(Boolean)){await zeg('aadje','Je kompas is nog leeg. Bezoek eerst een paar plekken op het plein.',{knop:'Terug naar het plein'});plein();return}
  await zeg('saartje','Dit heb jij vandaag aangegeven:',{groot:true,extra:el('div',{},kompasVak(),z.length&&el('ul',{cls:'zinnen'},...z.map(t=>el('li',{tekst:t})))),knop:'Naar de deuren'});
  await deurKeuze()};
 async function deurKeuze(){const D=DEC.deuren;if(D)for(const f of Object.values(D.fig))f.open=false;zicht('overzicht');
