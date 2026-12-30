@@ -4,8 +4,8 @@ const OPSLAG='sigrid_wereld_v1',vraagAlles=new URLSearchParams(location.search).
 const leegSt=()=>({v:1,intro:false,klaar:{},bon:{},zeker:{},uitleg:'',trots:'',lastig:'',beter:''});
 let st=leegSt();try{const o=JSON.parse(localStorage.getItem(OPSLAG));if(o&&o.v===1)st={...st,...o}}catch(e){}
 const bewaar=()=>{try{localStorage.setItem(OPSLAG,JSON.stringify(st))}catch(e){}};
-// beweging volgt de instelling van de computer, tenzij je de knop gebruikt
-let rustig=matchMedia('(prefers-reduced-motion: reduce)').matches;try{const b=localStorage.getItem(OPSLAG+'_rust');if(b)rustig=b==='1'}catch(e){}
+// beweging staat standaard aan; de knop zet haar uit en die keuze blijft bewaard
+let rustig=false;try{const b=localStorage.getItem(OPSLAG+'_rust');if(b)rustig=b==='1'}catch(e){}
 function zetRust(r,bewaren){rustig=r;document.body.classList.toggle('rustig',r);$('beweging').textContent=r?'Beweging aan':'Beweging uit';if(bewaren)try{localStorage.setItem(OPSLAG+'_rust',r?'1':'0')}catch(e){}}
 let plat=!gl,plek='plein',run=0,tijd=0,geluid=true,spreker='',spreekTot=0;
 const WIE={saartje:{naam:'sAArtje',kl:'#b81f68'},aadje:{naam:'AAdje',kl:'#0b6b73'},sigrid:{naam:'Sigrid',kl:'#a83a00'},noor:{naam:'Noor',kl:'#2a6f6b'},milan:{naam:'Milan',kl:'#7a5a00'},sem:{naam:'Sem',kl:'#3a3f55'},karin:{naam:'Karin',kl:'#a82f5c'},bilal:{naam:'Bilal',kl:'#246b43'},jij:{naam:'Jij',kl:'#a83a00'}};
