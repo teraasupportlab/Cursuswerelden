@@ -3,5 +3,6 @@
 Virtuele werelden bij de cursussen van Medewerker ICT. Per cursus één map en één blok in `index.html`.
 
 - `your-future-in-it/`: Past ICT bij jou? De teksten staan in `verhaal.js`.
+- `sigrid-styling/`: De studio van Sigrid. De teksten staan in `verhaal.js`.
 
 Gemaakt in co-creatie met AI.

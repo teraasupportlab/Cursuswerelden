@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>De studio van Sigrid | Sigrid Styling</title>
+<link rel="stylesheet" href="stijl.css?v=2">
+</head>
+<body>
+<main id="start">
+  <div>
+    <a class="naaroverzicht" href="https://teraasupportlab.github.io/Cursuswerelden/">← Alle cursuswerelden</a>
+    <h1>De studio van Sigrid</h1>
+    <p>Sigrid opent een stylingstudio, maar de ruimte is nog bijna leeg. Jij regelt de ICT: van de eerste vraag tot de oplevering.</p>
+    <p>Bij elke klus die je afrondt, komt een stuk van de studio tot leven. Oefen hier eerst, en doe het daarna in het echt.</p>
+    <button id="begin" type="button" disabled>Even laden</button>
+    <p class="klein">Tussendoor stoppen mag. Je werkbon blijft op dit apparaat bewaard. Hoort bij de cursus Sigrid Styling. Gemaakt in co-creatie met AI. Alle personen en prijzen zijn verzonnen.</p>
+  </div>
+  <div class="gidsen">
+    <figure><img id="gids-saartje" alt=""><figcaption><b>sAArtje</b>kijkt eerst goed</figcaption></figure>
+    <figure><img id="gids-aadje" alt=""><figcaption><b>AAdje</b>wil meteen beginnen</figcaption></figure>
+  </div>
+</main>
+
+<div id="app" hidden>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="punten"></div>
+  <div id="top">
+    <div id="titel"><b id="plaats">De studio</b><span id="teller"></span></div>
+    <button id="terug" type="button" hidden>Terug naar de studio</button>
+    <button id="bonknop" type="button">Werkbon</button>
+    <button id="menuknop" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <div id="menu">
+      <button id="weergave" type="button" aria-pressed="false">Zonder 3D</button>
+      <button id="beweging" type="button">Beweging uit</button>
+      <button id="geluid" type="button">Geluid uit</button>
+      <button id="docent" type="button">Voor de docent</button>
+      <button id="wis" type="button">Opnieuw beginnen</button>
+    </div>
+  </div>
+  <nav id="balk" aria-label="Plekken"></nav>
+  <section id="paneel" tabindex="-1" aria-live="polite" aria-label="Gesprek" hidden></section>
+  <div id="voet"><span id="uitleg">Naar een plek: klik op een bord. Lopen: klik op de vloer of gebruik de pijltjes. Rondkijken: sleep met de muis.</span><span>Gemaakt in co-creatie met AI</span></div>
+  <div id="sluier"></div>
+</div>
+
+<dialog id="bondialoog" aria-label="Werkbon">
+  <div id="boninhoud"></div>
+  <div class="knoppen"><button type="button" class="hoofd" data-sluit>Sluiten</button></div>
+</dialog>
+
+<dialog id="wisvraag" aria-labelledby="wiskop">
+  <h2 id="wiskop">Opnieuw beginnen?</h2>
+  <p>Je hele werkbon op dit apparaat wordt gewist. Dat kun je niet terugdraaien.</p>
+  <div class="knoppen"><button type="button" class="hoofd" id="wisja">Ja, wis alles</button><button type="button" data-sluit>Nee, ga verder</button></div>
+</dialog>
+
+<dialog id="docentinfo" aria-labelledby="dockop">
+  <h2 id="dockop">Voor de docent</h2>
+  <p>De student voert één klus uit voor een verzonnen klant: wensen uitvragen, veilig werken met stroom, advies geven, een pc uit elkaar halen, systemen installeren en opleveren. De wereld geeft uitleg bij fouten, maar geen score.</p>
+  <h3>Zo zet je het in</h3>
+  <ul>
+    <li>Gebruik elke plek vlak vóór de dagtaken die erbij horen. Dit is oefening van het denkwerk; de dagtaken blijven nodig.</li>
+    <li>Plek 1 komt eerst. Plek 2 t/m 5 kan in elke volgorde, dus elke tempogroep kan verder. Plek 6 gaat open als de rest klaar is.</li>
+    <li>Bij de oplevering controleert een medestudent de werkbon.</li>
+    <li>Sluit af met de vraag: wat ga je straks in het echt anders doen door deze oefening?</li>
+  </ul>
+  <h3>Welke dagtaken horen erbij?</h3>
+  <ul>
+    <li>Ontvangst: voorbereiden en klantwensen</li>
+    <li>Stroomhoek: P1.01 en P1.02</li>
+    <li>Adviestafel: P1.03, P1.04 en P1.05</li>
+    <li>Werkbank: P1.06, P1.07 en P1.08</li>
+    <li>Installatiehoek: P1.09 t/m P1.11 en P1.13 t/m P1.21</li>
+    <li>Oplevering: P1.12 en het beroepsproject</li>
+  </ul>
+  <h3>Veiligheid</h3>
+  <p>De stekker in de stroomhoek is een oefenmodel. In het echt werken studenten spanningsloos en controleert de docent het werk voordat er spanning op komt.</p>
+  <h3>Goed om te weten</h3>
+  <p>De klant, de wensen en de prijzen zijn verzonnen. De opdracht van Stichting Praktijkleren staat hier niet in. De antwoorden blijven in de browser van dit apparaat. Gebruiken meer studenten dezelfde computer? Laat ze eindigen met Opnieuw beginnen.</p>
+  <div class="knoppen"><button type="button" class="hoofd" data-sluit>Sluiten</button></div>
+</dialog>
+
+<article id="kaart"></article>
+
+<script src="robotbeeld.js?v=2"></script>
+<script src="motor.js?v=2"></script>
+<script src="robots.js?v=2"></script>
+<script src="wereld.js?v=2"></script>
+<script src="verhaal.js?v=2"></script>
+<script src="hoofd.js?v=2"></script>
+</body>
+</html>
