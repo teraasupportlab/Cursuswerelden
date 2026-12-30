@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Past ICT bij jou? | Your Future in IT</title>
-<link rel="stylesheet" href="stijl.css">
+<link rel="stylesheet" href="stijl.css?v=3">
 </head>
 <body>
 <main id="start">
@@ -29,11 +29,14 @@
   <div id="top">
     <div id="titel"><b id="plaats">Het plein</b><span id="teller"></span></div>
     <button id="terug" type="button" hidden>Terug naar het plein</button>
-    <button id="weergave" type="button" aria-pressed="false">Zonder 3D</button>
-    <button id="beweging" type="button">Beweging uit</button>
-    <button id="geluid" type="button">Geluid uit</button>
-    <button id="docent" type="button">Voor de docent</button>
-    <button id="wis" type="button">Opnieuw beginnen</button>
+    <button id="menuknop" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <div id="menu">
+      <button id="weergave" type="button" aria-pressed="false">Zonder 3D</button>
+      <button id="beweging" type="button">Beweging uit</button>
+      <button id="geluid" type="button">Geluid uit</button>
+      <button id="docent" type="button">Voor de docent</button>
+      <button id="wis" type="button">Opnieuw beginnen</button>
+    </div>
   </div>
   <nav id="balk" aria-label="Plekken"></nav>
   <section id="paneel" tabindex="-1" aria-live="polite" aria-label="Gesprek" hidden></section>
@@ -70,11 +73,11 @@
 
 <article id="kaart"></article>
 
-<script src="robotbeeld.js"></script>
-<script src="motor.js"></script>
-<script src="robots.js"></script>
-<script src="wereld.js"></script>
-<script src="verhaal.js"></script>
-<script src="hoofd.js"></script>
+<script src="robotbeeld.js?v=3"></script>
+<script src="motor.js?v=3"></script>
+<script src="robots.js?v=3"></script>
+<script src="wereld.js?v=3"></script>
+<script src="verhaal.js?v=3"></script>
+<script src="hoofd.js?v=3"></script>
 </body>
 </html>

@@ -17,10 +17,10 @@ function kop(id){const c=canvas(88,88),g=c.getContext('2d');if(ROBOTS[id]){const
 
 // ---------- paneel ----------
 const pan=$('paneel');
-function dicht(){pan.hidden=true;pan.replaceChildren();zwijg()}
+function dicht(){pan.hidden=true;document.body.classList.remove('paneel-open');pan.replaceChildren();zwijg()}
 function paneel(wie,inhoud,knoppen,o={}){zwijg();const w=WIE[wie];pan.className=o.groot?'groot':'';pan.style.setProperty('--wie',w.kl);
  const lees=el('button',{cls:'lees',type:'button','aria-label':'Lees voor',title:'Lees voor',onclick:()=>leesVoor(lees)});lees.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Lees voor</span>';
- const body=el('div',{cls:'tekst'},...inhoud);pan.replaceChildren(el('div',{cls:'kop'},kop(wie),el('strong',{tekst:w.naam}),o.stap&&el('span',{cls:'stap',tekst:o.stap}),lees),body,el('div',{cls:'knoppen'+(o.kolom?' kolom':'')},...knoppen));pan.hidden=false;pan.scrollTop=0;
+ const body=el('div',{cls:'tekst'},...inhoud);pan.replaceChildren(el('div',{cls:'kop'},kop(wie),el('strong',{tekst:w.naam}),o.stap&&el('span',{cls:'stap',tekst:o.stap}),lees),body,el('div',{cls:'knoppen'+(o.kolom?' kolom':'')},...knoppen));pan.hidden=false;document.body.classList.add('paneel-open');pan.scrollTop=0;
  const txt=body.textContent;spreker=wie;spreekTot=tijd+Math.min(5,.6+txt.length*.035);(o.focus||pan).focus({preventScroll:true})}
 const knop=(t,fn,cls='')=>el('button',{type:'button',cls,tekst:t,onclick:fn});
 const zolang=(r,f)=>v=>{if(r===run)f(v)};
@@ -42,7 +42,7 @@ function toon(soort){if(!geluid)return;try{ac=ac||new AudioContext();ac.resume()
 // ---------- aanwijspunten ----------
 let punten=[];
 function setPunten(l){boven=null;cv.style.cursor='';$('punten').replaceChildren();punten=l.map(p=>{const q={...p},b=el('button',{type:'button',cls:'punt '+(p.soort||''),'aria-label':p.label,onclick:()=>p.fn(q)},el('i',{'aria-hidden':'true'}),el('span',{tekst:p.label}),p.sub&&el('small',{tekst:p.sub}));if(p.kl)b.style.setProperty('--kl',p.kl);$('punten').append(b);q.b=b;return q})}
-function plaatsPunten(){for(const p of punten){const q=opScherm(p.pos);if(q&&plek!=='plein'){const m=Math.min(p.b.offsetWidth/2+6,kijk.W/2);q[0]=clamp(q[0],m,kijk.W-m);q[1]=clamp(q[1],70,kijk.H-70)}const uit=!q||q[0]<-20||q[0]>kijk.W+20||q[1]<10||q[1]>kijk.H;p.b.style.visibility=uit?'hidden':'';if(!uit){p.b.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,-50%)`;p.b.style.zIndex=Math.round(500-q[2]*4)}}}
+function plaatsPunten(){for(const p of punten){const q=opScherm(p.pos);if(q&&plek!=='plein'){const m=Math.min(p.b.offsetWidth/2+6,kijk.W/2),rechts=!pan.hidden&&zijMQ.matches?pan.offsetWidth+16:0;q[0]=clamp(q[0],m,Math.max(m,kijk.W-m-rechts));q[1]=clamp(q[1],70,kijk.H-70)}const uit=!q||q[0]<-20||q[0]>kijk.W+20||q[1]<10||q[1]>kijk.H;p.b.style.visibility=uit?'hidden':'';if(!uit){p.b.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,-50%)`;p.b.style.zIndex=Math.round(500-q[2]*4)}}}
 
 // ---------- camera ----------
 let draai=0,hel=0,dDraai=0,dHel=0,cam={van:null,naar:null,t:1,d:1},loop=null;const toets=new Set();
@@ -56,14 +56,14 @@ function camera(dt){
   if(loop){loop.t+=dt/loop.d;const u=ease(loop.t);[kijk.oog[0],kijk.oog[2]]=[mix(loop.van[0],loop.naar[0],u),mix(loop.van[1],loop.naar[1],u)];draai=mix(loop.h0,loop.h1,ease(loop.t*1.5));stap+=dt*(1-Math.abs(u*2-1));if(loop.t>=1){const f=loop.fn;loop=null;f&&f()}}
   kijk.oog[1]=1.75+(rustig?0:Math.abs(Math.sin(stap*6))*.035);kijk.punt=[kijk.oog[0]+Math.sin(draai)*Math.cos(hel),kijk.oog[1]+Math.sin(hel),kijk.oog[2]-Math.cos(draai)*Math.cos(hel)]}
  else{cam.t=Math.min(1,cam.t+dt/cam.d);const u=ease(cam.t);kijk.oog=mix3(cam.van[0],cam.naar[0],u);cam.basis=mix3(cam.van[1],cam.naar[1],u);if(!sleep){dDraai*=Math.exp(-dt*.5);dHel*=Math.exp(-dt*.5)}const v=sub(cam.basis,kijk.oog),a=dDraai+(rustig?0:Math.sin(tijd*.31)*.008),c=Math.cos(a),s=Math.sin(a);kijk.punt=add(kijk.oog,[v[0]*c-v[2]*s,v[1]+dHel*3+(rustig?0:Math.sin(tijd*.23)*.015),v[0]*s+v[2]*c])}
- const doel=pan.hidden?0:Math.min(.5,pan.offsetHeight/innerHeight);kijk.schuif+=(doel-kijk.schuif)*(1-Math.exp(-dt*5));
+ const z=zijMQ.matches,doel=pan.hidden||z?0:Math.min(.5,pan.offsetHeight/innerHeight),doelX=pan.hidden||!z?0:Math.min(.6,(pan.offsetWidth+16)/innerWidth),k=1-Math.exp(-dt*5);kijk.schuif+=(doel-kijk.schuif)*k;kijk.schuifX+=(doelX-kijk.schuifX)*k;
 }
-let stap=0,sleep=null;
+let stap=0,sleep=null;const zijMQ=matchMedia('(orientation:landscape) and (max-height:560px)');
 cv.addEventListener('pointerdown',e=>{sleep={x:e.clientX,y:e.clientY,tot:0};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!sleep)return;const x=e.clientX-sleep.x,y=e.clientY-sleep.y;sleep.x=e.clientX;sleep.y=e.clientY;sleep.tot+=Math.abs(x)+Math.abs(y);if(plek==='plein'){if(!loop){draai-=x*.0042;hel=clamp(hel+y*.003,-.35,.5)}}else{dDraai=clamp(dDraai-x*.0016,-.4,.4);dHel=clamp(dHel+y*.0012,-.2,.25)}});
 // kijkrichting onder de muis, en het gebouw dat daar staat (maten in het gebouw zelf: half breed, hoog, achter, voor)
 const MAAT={lokaal:[7.3,6.9,-7.2,2.9],thuis:[4.9,6.7,-6.4,2.6],werkdag:[5.2,11.5,-6.6,2.4],deuren:[5.6,6,-7,4]};
-function straal(e){const A=kijk.as,r=cv.getBoundingClientRect(),nx=(e.clientX-r.left)/kijk.W*2-1,ny=1-(e.clientY-r.top)/kijk.H*2;return norm(add(add(mul(A.x,nx*kijk.tan[0]),mul(A.y,(ny-kijk.schuif)*kijk.tan[1])),mul(A.z,-1)))}
+function straal(e){const A=kijk.as,r=cv.getBoundingClientRect(),nx=(e.clientX-r.left)/kijk.W*2-1,ny=1-(e.clientY-r.top)/kijk.H*2;return norm(add(add(mul(A.x,(nx+kijk.schuifX)*kijk.tan[0]),mul(A.y,(ny-kijk.schuif)*kijk.tan[1])),mul(A.z,-1)))}
 function gebouw(d){const o=kijk.oog;let best=null,ver=d[1]<0?-o[1]/d[1]:1e9;for(const[id,[b,h,z0,z1]]of Object.entries(MAAT)){const p=PLEKKEN[id],c=Math.cos(p.r),s=Math.sin(p.r),x=o[0]-p.x,z=o[2]-p.z,O=[x*c-z*s,o[1],x*s+z*c],D=[d[0]*c-d[2]*s,d[1],d[0]*s+d[2]*c],lo=[-b,0,z0],hi=[b,h,z1];let a=0,e=1e9;for(let i=0;i<3;i++){if(Math.abs(D[i])<1e-6){if(O[i]<lo[i]||O[i]>hi[i])a=1e9;continue}const u=(lo[i]-O[i])/D[i],v=(hi[i]-O[i])/D[i];a=Math.max(a,Math.min(u,v));e=Math.min(e,Math.max(u,v))}if(a<=e&&a<ver+.01){ver=a;best=id}}return best}
 let boven=null;
 function wijs(id){if(id===boven)return;boven=id;cv.style.cursor=id?'pointer':'';for(const p of punten)if(p.id)p.b.classList.toggle('wijs',p.id===id)}
@@ -77,11 +77,15 @@ addEventListener('keyup',e=>toets.delete(tk(e)));addEventListener('blur',()=>toe
 
 // ---------- robots in beeld ----------
 const RP={};
-function robotsBij(dt,snap){const S=DEC[plek];['saartje','aadje'].forEach((id,i)=>{const r=ROBOTS[id];let x,z;if(plek==='plein'){const s=Math.sin(draai),c=Math.cos(draai),zij=(i?1:-1)*(kijk.W<700?.95:2.3),v=kijk.W<700?5.8:4.9;x=kijk.oog[0]+s*v+c*zij;z=kijk.oog[2]-c*v+s*zij}else[x,z]=S.plek[i];
- const k=snap?1:1-Math.exp(-dt*3.2),vx=(x-r.x)*k,vz=(z-r.z)*k;r.x+=vx;r.z+=vz;r.gang=snap?0:mix(r.gang||0,clamp(Math.hypot(vx,vz)/Math.max(dt,.001)/3),.15);
- const hop=rustig?0:Math.abs(Math.sin(tijd*7+i))*.11*r.gang+Math.sin(tijd*1.6+i*2)*.012+.012,dx=kijk.oog[0]-r.x,dz=kijk.oog[2]-r.z,l=Math.hypot(dx,dz)||1,ax=dz/l,az=-dx/l,w=r.b/2,y=hop;
- const R=RP[id];zetPlaat(R.p,[[r.x-ax*w,y,r.z-az*w],[r.x+ax*w,y,r.z+az*w],[r.x+ax*w,y+r.h,r.z+az*w],[r.x-ax*w,y+r.h,r.z-az*w]]);zetPlaat(R.v,[[r.x-.7,.035,r.z+.45],[r.x+.7,.035,r.z+.45],[r.x+.7,.035,r.z-.45],[r.x-.7,.035,r.z-.45]]);R.ver=l});
- S.robots=[RP.saartje,RP.aadje].sort((a,b)=>b.ver-a.ver).flatMap(r=>[r.v,r.p])}
+const hoekVerschil=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function robotsBij(dt,snap){const S=DEC[plek];S.poppen=['saartje','aadje'].map((id,i)=>{const r=ROBOTS[id];let x,z;if(plek==='plein'){const s=Math.sin(draai),c=Math.cos(draai),zij=(i?1:-1)*(kijk.W<700?.95:2.3),v=kijk.W<700?5.8:4.9;x=kijk.oog[0]+s*v+c*zij;z=kijk.oog[2]-c*v+s*zij}else{[x,z]=S.plek[i];// staand scherm: beide gidsen samen naar het midden van het beeld schuiven
+  if(kijk.W<kijk.H){const[o,p]=S.zicht.overzicht,f=norm([p[0]-o[0],0,p[2]-o[2]]),rx=-f[2],rz=f[0],m=S.plek.reduce((t,q)=>t+(q[0]-o[0])*rx+(q[1]-o[2])*rz,0)/2;x-=rx*m;z-=rz*m}}
+ const k=snap?1:1-Math.exp(-dt*3.2),vx=(x-r.x)*k,vz=(z-r.z)*k,v=snap?0:Math.hypot(vx,vz)/Math.max(dt,.001);r.x+=vx;r.z+=vz;r.gang=snap||rustig?0:mix(r.gang,clamp(v/2.2),.12);r.fase+=dt*Math.min(v,4)*4.5;
+ const dx=kijk.oog[0]-r.x,dz=kijk.oog[2]-r.z,naarCam=Math.atan2(dx,dz),doel=r.gang>.3?Math.atan2(vx,vz):naarCam+(plek==='plein'?(i?-.25:.25):(i?-.35:.35)),w=snap?1:1-Math.exp(-dt*4);
+ r.yaw+=hoekVerschil(doel-r.yaw)*w;r.kop+=(clamp(hoekVerschil(naarCam-r.yaw),-.8,.8)-r.kop)*(snap?1:1-Math.exp(-dt*6));
+ const hop=rustig?0:Math.abs(Math.sin(r.fase))*.035*r.gang;zetPlaat(RP[id].v,[[r.x-.6,.035,r.z+.42],[r.x+.6,.035,r.z+.42],[r.x+.6,.035,r.z-.42],[r.x-.6,.035,r.z-.42]]);RP[id].ver=Math.hypot(dx,dz);
+ return poseer(id,r,rustig?0:tijd,{praat:!pan.hidden&&spreker===id&&tijd<spreekTot,hop,rustig})});
+ S.robots=[RP.saartje.v,RP.aadje.v]}
 
 // ---------- plaats wisselen ----------
 async function naar(id,na){run++;const r=run;dicht();setPunten([]);loop=null;toets.clear();document.body.dataset.plek=id;$('sluier').classList.add('dicht');await new Promise(k=>setTimeout(k,rustig||plat?20:380));if(r!==run)return;plek=id;snip=null;$('plaats').textContent=id==='plein'?'Het plein':PLEKKEN[id].naam;$('terug').hidden=id==='plein';$('balk').hidden=id!=='plein';
@@ -103,15 +107,16 @@ function plein(){naar('plein',()=>{balk();pleinPunten();kompasTekenenAls()})}
 // ---------- lus ----------
 let vorige=0,beeld=0,som=0,tel=0;
 function lus(ms){requestAnimationFrame(lus);if(plat||document.hidden||!DEC[plek].lvp){vorige=ms;return}const dt=Math.min(.05,(ms-vorige)/1000||.016);som+=ms-vorige;vorige=ms;tijd+=dt;beeld++;if(++tel===60){const g=som/60;if(g>34&&g<200&&dpr>.7)dpr=Math.max(.7,dpr*.87);som=tel=0}
- camera(dt);licht(dt);robotsBij(dt);const id=beeld&1?'saartje':'aadje',r=ROBOTS[id];robotPose(r,rustig?0:tijd,!pan.hidden&&spreker===id&&tijd<spreekTot&&!rustig);upload(RP[id].p.tex,r.cv);
+ camera(dt);licht(dt);robotsBij(dt);
  for(const[k,d]of Object.entries(DEC.deuren.fig)){const doel=d.r0-(d.open?1.75:0);d.r+=(doel-d.r)*(1-Math.exp(-dt*2.6))}
  richtCamera();teken(DEC[plek],tijd);plaatsPunten()}
 function zetPlat(p,bewaren){plat=p;document.body.classList.toggle('plat',plat);$('weergave').textContent=plat?'Met 3D':'Zonder 3D';$('weergave').setAttribute('aria-pressed',plat);if(bewaren)try{localStorage.setItem(OPSLAG+'_plat',plat?1:0)}catch(e){}}
-function start3d(){if(DEC.plein||!gl)return;startMotor();bouwWereld();for(const id of['saartje','aadje']){const h=[[0,0,0],[1,0,0],[1,1,0],[0,1,0]];RP[id]={p:maakPlaat(h,{tex:maakTex(ROBOTS[id].cv),gloei:.45,knip:.35}),v:vlek(0,0,1)}}kijk.oog=[0,1.75,20];draai=0;requestAnimationFrame(t=>{vorige=t;requestAnimationFrame(lus)})}
+function start3d(){if(DEC.plein||!gl)return;startMotor();bouwWereld();bouwPoppen();for(const id of['saartje','aadje'])RP[id]={v:vlek(0,0,1)};kijk.oog=[0,1.75,20];draai=0;requestAnimationFrame(t=>{vorige=t;requestAnimationFrame(lus)})}
 $('weergave').onclick=()=>{const naar2d=!plat;if(naar2d||gl){zetPlat(naar2d,true);if(!plat)start3d();plein()}};
 if(!gl)$('weergave').hidden=true;
 $('terug').onclick=plein;$('beweging').onclick=()=>zetRust(!rustig,true);zetRust(rustig);$('geluid').onclick=e=>{geluid=!geluid;e.currentTarget.textContent=geluid?'Geluid uit':'Geluid aan';if(!geluid)zwijg()};
 $('wis').onclick=()=>$('wisvraag').showModal();$('wisja').onclick=()=>{st=leegSt();try{localStorage.removeItem(OPSLAG)}catch(e){}zr.fill(0);$('wisvraag').close();plein();setTimeout(()=>VERHAAL.intro(),600)};
+const menu=$('menu'),mk=$('menuknop'),menuDicht=()=>{menu.classList.remove('open');mk.setAttribute('aria-expanded','false')};mk.onclick=e=>{e.stopPropagation();const o=menu.classList.toggle('open');mk.setAttribute('aria-expanded',o)};menu.addEventListener('click',e=>{if(e.target.closest('button'))menuDicht()});addEventListener('pointerdown',e=>{if(!e.target.closest('#menu,#menuknop'))menuDicht()});addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open')){menuDicht();mk.focus()}});
 $('docent').onclick=()=>$('docentinfo').showModal();for(const b of document.querySelectorAll('dialog [data-sluit]'))b.onclick=()=>b.closest('dialog').close();
 $('begin').onclick=async()=>{$('start').hidden=true;$('app').hidden=false;try{if(!plat)start3d()}catch(e){console.error(e);zetPlat(true)}naar('plein',()=>{balk();pleinPunten();kompasTekenenAls();if(!st.intro)VERHAAL.intro()})};
 laadRobots().then(()=>{let p=null;try{p=localStorage.getItem(OPSLAG+'_plat')}catch(e){}zetPlat(!gl||p==='1'||(p==null&&innerWidth<700));for(const id of['saartje','aadje'])$('gids-'+id).src=ROBOTBEELD[id];$('begin').disabled=false;$('begin').textContent=st.intro?'Ga verder':'Begin'});
