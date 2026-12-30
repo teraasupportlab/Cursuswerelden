@@ -48,7 +48,7 @@ const LICHT=`uniform vec3 uCam,uSun;uniform vec4 uZ[6];uniform float uAlles,uDag
 float leven(vec3 p){float a=uAlles;for(int i=0;i<6;i++)a=max(a,1.-smoothstep(uZ[i].z-5.,uZ[i].z,distance(p.xz,uZ[i].xy)));return a;}
 float golf(vec3 p){float a=0.;for(int i=0;i<6;i++){float d=distance(p.xz,uZ[i].xy)-uZ[i].z+2.;a+=exp(-d*d*.5)*uZ[i].w;}return a;}
 float schaduw(vec3 p,vec3 n){vec4 q=uLVP*vec4(p+n*.05,1.);vec3 s=q.xyz*.5+.5;if(s.x<0.||s.y<0.||s.x>1.||s.y>1.)return 1.;s.z-=.0012;float r=0.,k=1./2048.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)r+=texture(uSh,vec3(s.xy+vec2(x,y)*k*1.4,s.z));return r/9.;}
-vec3 hemelkleur(vec3 d){float h=clamp(d.y,0.,1.);vec3 a=mix(vec3(.42,.46,.60),vec3(.62,.83,.92),uDag),b=mix(vec3(.13,.2,.34),vec3(.12,.42,.68),uDag);vec3 c=mix(a,b,pow(h,.55));float s=max(dot(d,uSun),0.);return c+mix(vec3(.5,.3,.2),vec3(1.,.75,.4),uDag)*(pow(s,12.)*.18+pow(s,400.)*2.5);}
+vec3 hemelkleur(vec3 d){float h=clamp(d.y,0.,1.);vec3 a=mix(vec3(.36,.42,.43),vec3(.62,.9,.88),uDag),b=mix(vec3(.07,.09,.1),vec3(.08,.46,.48),uDag);vec3 c=mix(a,b,pow(h,.55));float s=max(dot(d,uSun),0.);return c+mix(vec3(.5,.3,.2),vec3(1.,.75,.4),uDag)*(pow(s,12.)*.18+pow(s,400.)*2.5);}
 vec3 toon(vec3 c){c=c*(c*2.2+.04)/(c*(c*1.95+.62)+.12);return pow(clamp(c,0.,1.),vec3(1./2.2));}
 vec3 belicht(vec3 col,vec3 n,vec3 p,float em){vec3 v=normalize(uCam-p);if(dot(n,v)<0.)n=-n;float a=max(leven(p),uEigen),l=dot(col,vec3(.3,.6,.1));col=mix(mix(vec3(l)*vec3(.62,.74,.9),col,.36)*.5,col,a);
  float sh=schaduw(p,n),d=max(dot(n,uSun),0.)*sh;vec3 hemi=mix(vec3(.36,.31,.27),mix(vec3(.46,.54,.68),vec3(.56,.68,.80),uDag),n.y*.5+.5);
