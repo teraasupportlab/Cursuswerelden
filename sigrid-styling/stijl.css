@@ -147,4 +147,3 @@ body.open:not(.plat) #balk{display:none}
 @media(max-width:820px){#balk div{width:auto;padding:5px 10px 7px}body.open #plaats{display:none}}
 /* luisterknop */
 .lees.bezig{background:var(--wie);border-color:var(--wie);color:#fff}.lees.bezig:hover{background:var(--wie)}.lees.laadt svg{animation:laadt 1s ease-in-out infinite alternate}@keyframes laadt{to{opacity:.25}}.rustig .lees.laadt svg{animation:none;opacity:.4}
-.klein a{color:inherit}
