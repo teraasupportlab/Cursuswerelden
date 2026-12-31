@@ -8,7 +8,8 @@ const bewaar=()=>{try{localStorage.setItem(OPSLAG,JSON.stringify(st))}catch(e){}
 let rustig=false;try{const b=localStorage.getItem(OPSLAG+'_rust');if(b)rustig=b==='1'}catch(e){}
 function zetRust(r,bewaren){rustig=r;document.body.classList.toggle('rustig',r);$('beweging').textContent=r?'Beweging aan':'Beweging uit';if(bewaren)try{localStorage.setItem(OPSLAG+'_rust',r?'1':'0')}catch(e){}}
 let plat=!gl,plek='plein',run=0,tijd=0,geluid=true,spreker='',spreekTot=0;
-const WIE={saartje:{naam:'sAArtje',kl:'#b81f68'},aadje:{naam:'AAdje',kl:'#0b6b73'},docent:{naam:'De docent',kl:'#5b4b8a'},bewoner:{naam:'De bewoner',kl:'#9b3f57'},collega:{naam:'Een collega',kl:'#34506f'},jij:{naam:'Jij',kl:'#167d7a'}};
+// stem = profiel in sprAAk; de vragen onder 'Jij' leest sAArtje voor
+const WIE={saartje:{naam:'sAArtje',kl:'#b81f68',stem:'saartje'},aadje:{naam:'AAdje',kl:'#0b6b73',stem:'aadje'},docent:{naam:'De docent',kl:'#5b4b8a',stem:'gast-man'},bewoner:{naam:'De bewoner',kl:'#9b3f57',stem:'gast-vrouw'},collega:{naam:'Een collega',kl:'#34506f',stem:'gast-man'},collega_v:{naam:'Een collega',kl:'#34506f',stem:'gast-vrouw'},jij:{naam:'Jij',kl:'#167d7a',stem:'saartje'}};
 
 // ---------- elementen ----------
 function el(t,o={},...k){const e=document.createElement(t);for(const[a,v]of Object.entries(o)){if(a==='cls')e.className=v;else if(a==='tekst')e.textContent=v;else if(a.startsWith('on'))e.addEventListener(a.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(a,v===true?'':v)}e.append(...k.filter(Boolean));return e}
@@ -19,7 +20,7 @@ function kop(id){const c=canvas(88,88),g=c.getContext('2d');if(ROBOTS[id]){const
 const pan=$('paneel');
 function dicht(){pan.hidden=true;document.body.classList.remove('paneel-open');pan.replaceChildren();zwijg()}
 function paneel(wie,inhoud,knoppen,o={}){zwijg();const w=WIE[wie];pan.className=o.groot?'groot':'';pan.style.setProperty('--wie',w.kl);
- const luister=STEMMEN.includes(wie)?'Luister':'Lees voor';pan.dataset.wie=wie;
+ const luister=profielVan(wie)?'Luister':'Lees voor';pan.dataset.wie=wie;
  const lees=el('button',{cls:'lees',type:'button','aria-label':luister,title:luister,'data-rust':luister,onclick:()=>leesVoor(lees,wie,pan)});lees.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>'+luister+'</span>';
  const body=el('div',{cls:'tekst'},...inhoud);pan.replaceChildren(el('div',{cls:'kop'},kop(wie),el('strong',{tekst:w.naam}),o.stap&&el('span',{cls:'stap',tekst:o.stap}),lees),body,el('div',{cls:'knoppen'+(o.kolom?' kolom':'')},...knoppen));pan.hidden=false;document.body.classList.add('paneel-open');pan.scrollTop=0;
  const txt=body.textContent;spreker=wie;spreekTot=tijd+Math.min(5,.6+txt.length*.035);(o.focus||pan).focus({preventScroll:true});praatVanzelf()}
@@ -30,7 +31,8 @@ function kies(wie,vraag,opties,o={}){return new Promise(ok=>{const r=run;paneel(
 // eigen inhoud; klaar() geeft een tekst terug als er nog iets mist
 function vul(wie,inhoud,knopTekst,klaar,o={}){return new Promise(ok=>{const r=run,mis=el('span',{cls:'mis',role:'status'}),k=knop(knopTekst,()=>{const m=klaar();if(m)mis.textContent=m;else zolang(r,ok)()},'hoofd');paneel(wie,inhoud,[k,mis],o)})}
 // vraag met één goed antwoord; bij een fout antwoord komt er uitleg en mag je opnieuw
-async function vraag(wie,tekst,opties,goed,uitleg,o={}){let uit=[];for(;;){const over=opties.map((_,i)=>i).filter(i=>!uit.includes(i)),i=over[await kies(wie,tekst,over.map(i=>opties[i]),o)];if(i===goed){toon('goed');await zeg(o.na||wie,uitleg[i],{stap:o.stap});return}uit.push(i);await zeg(o.na||wie,uitleg[i],{stap:o.stap,knop:'Nog een keer kijken'})}}
+// na een fout antwoord geeft sAArtje de uitleg, want die gaat over de klant
+async function vraag(wie,tekst,opties,goed,uitleg,o={}){let uit=[];for(;;){const over=opties.map((_,i)=>i).filter(i=>!uit.includes(i)),i=over[await kies(wie,tekst,over.map(i=>opties[i]),o)];if(i===goed){toon('goed');await zeg(o.na||wie,uitleg[i],{stap:o.stap});return}uit.push(i);await zeg(o.na||(WIE[wie].stem?.startsWith('gast-')?'saartje':wie),uitleg[i],{stap:o.stap,knop:'Nog een keer kijken'})}}
 const wacht=ms=>new Promise(ok=>{const r=run;setTimeout(()=>r===run&&ok(),ms)});
 
 // ---------- voorlezen en geluid ----------
@@ -84,7 +86,7 @@ function robotsBij(dt,snap){const S=DEC[plek];S.poppen=['saartje','aadje'].map((
  const dx=kijk.oog[0]-r.x,dz=kijk.oog[2]-r.z,naarCam=Math.atan2(dx,dz),doel=r.gang>.3?Math.atan2(vx,vz):naarCam+(plek==='plein'?(i?-.25:.25):(i?-.35:.35)),w=snap?1:1-Math.exp(-dt*4);
  r.yaw+=hoekVerschil(doel-r.yaw)*w;r.kop+=(clamp(hoekVerschil(naarCam-r.yaw),-.8,.8)-r.kop)*(snap?1:1-Math.exp(-dt*6));
  const hop=rustig?0:Math.abs(Math.sin(r.fase))*.035*r.gang;zetPlaat(RP[id].v,[[r.x-.6,.035,r.z+.42],[r.x+.6,.035,r.z+.42],[r.x+.6,.035,r.z-.42],[r.x-.6,.035,r.z-.42]]);RP[id].ver=Math.hypot(dx,dz);
- return poseer(id,r,rustig?0:tijd,{praat:!pan.hidden&&spreker===id&&tijd<spreekTot,hop,rustig})});
+ return poseer(id,r,rustig?0:tijd,{praat:!pan.hidden&&(spreker==='jij'?'saartje':spreker)===id&&tijd<spreekTot,hop,rustig})});
  S.robots=[RP.saartje.v,RP.aadje.v]}
 
 // ---------- plaats wisselen ----------

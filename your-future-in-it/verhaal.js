@@ -73,7 +73,7 @@ VERHAAL.werkdag=async()=>{const D=DEC.werkdag,S=t=>t,wie=id=>{if(!D)return;for(c
  let a=await kies('jij','Wat doe je?',['Rustig: “Wat vervelend, zo vlak voor je presentatie. Wat zie je op je scherm?”','“Je hoeft niet zo tegen mij te praten.”','Je pakt een reservelaptop en loopt meteen mee'],{stap:S('08:45')});
  await zeg(a===2?'aadje':'saartje',['De ander haalt adem en vertelt wat er gebeurt. Het scherm is zwart, maar het lampje brandt. Na een keer geforceerd opnieuw starten werkt de laptop weer. Net op tijd.','Dat klopt, en je mag een grens stellen. Maar nu wordt de ander nog bozer en er gaan twee minuten voorbij. Vaak werkt het om eerst te laten merken dat je het probleem snapt.','De presentatie is gered! De kapotte laptop ligt nu wel op jouw bureau. Die moet je vanmiddag nog uitzoeken.'][a],{stap:S('08:45')});await voel('boos');
  // herhaling
- klok(10,0);wie('herhaal');await zeg('collega','Hoi… ik ben mijn wachtwoord weer vergeten.',{stap:S('10:00')});
+ klok(10,0);wie('herhaal');await zeg('collega_v','Hoi… ik ben mijn wachtwoord weer vergeten.',{stap:S('10:00')});
  a=await kies('jij','Dit is al de derde keer deze maand, en de vijfde wachtwoordvraag van vandaag. Wat doe je?',['Je helpt en legt het nog een keer rustig uit','Je helpt en maakt daarna een korte uitleg met plaatjes','Je zegt dat je dit al twee keer hebt verteld'],{stap:S('10:00')});
  await zeg('saartje',['De collega is blij. Je controleert eerst of het echt de collega zelf is, want dat hoort bij een wachtwoord. Volgende week staat er waarschijnlijk weer iemand met deze vraag.','Je controleert eerst of het echt de collega zelf is. Daarna schrijf je vijf korte stappen op. Dat kost een half uur, maar anderen kunnen het nu zelf.','Het klopt wat je zegt. Maar de collega schaamt zich en vraagt het de volgende keer misschien niet meer. Een fijne servicedesk is er ook voor de derde keer.'][a],{stap:S('10:00')});await voel('herhaal');
  // plannen
@@ -129,9 +129,9 @@ VERHAAL.werkplaats=async()=>{const S=n=>`Stap ${n} van 5`,D=DEC.werkplaats;if(D)
  toon('goed');await zeg('saartje','Logisch! Updates en aanmelden mogen ook andersom. Het gaat erom dat je eerst de basis legt en pas aan het eind test.\nDit lijkt op wat je bij Software installeren met je eigen laptop doet.',{stap:S(4)});
  await voelMoment('volg','Stappen in een logische volgorde zetten. Hoe was dat voor jou?');
  // overdracht
- if(D)D.fig.collega.zicht=true;zicht('collega');await zeg('collega','Goedemorgen! Ik ben de nieuwe collega. Is mijn werkplek klaar?',{stap:S(5)});
+ if(D)D.fig.collega.zicht=true;zicht('collega');await zeg('collega_v','Goedemorgen! Ik ben de nieuwe collega. Is mijn werkplek klaar?',{stap:S(5)});
  await vraag('saartje','Wat geef je de nieuwe collega mee?',['Een briefje met het wachtwoord, zodat het makkelijk is','“Alles werkt. Bij vragen kun je de servicedesk bellen.”','Je laat zien hoe het dockingstation werkt, kijkt of inloggen lukt en vertelt waar de servicedesk zit'],2,['Een wachtwoord op papier kan iedereen lezen. De collega kiest bij de eerste keer inloggen zelf een nieuw wachtwoord.','Vriendelijk, maar de collega weet nog niet hoe alles werkt. Even samen kijken scheelt straks vragen.','Zo weet de collega waar die aan toe is, en controleer je samen of alles werkt. Ook dat is communiceren.'],{stap:S(5),na:'saartje'});
- await zeg('collega','Top, alles doet het. Zelfs de printer!',{stap:S(5)});zicht('overzicht');
+ await zeg('collega_v','Top, alles doet het. Zelfs de printer!',{stap:S(5)});zicht('overzicht');
  await terugblik('werkplaats','aadje','Je hebt een werkplek klaargezet: kabels, onderdelen, software en uitleg. Hoe was dat?');
  afronden('werkplaats','aadje','De werkplaats is aan! Handen uit de mouwen, maar wel eerst nadenken. Zo werkt een goede ICT’er.')};
 
