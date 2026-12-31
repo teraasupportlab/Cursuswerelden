@@ -13,6 +13,9 @@ VERHAAL.intro=async()=>{
  await zeg('saartje','Op dit plein ontdek je of ICT bij jou past. Er zijn vijf plekken waar je zelf iets doet. Elke plek die je afrondt, gaat een stuk van de wereld aan.\nNa drie plekken gaan de deuren open. Daar kies je wat bij jou past. Geen deur is fout.');
  await zeg('aadje','Niet alle plekken zie je meteen. Kijk ook even naar links en rechts! Of kies een plek onderin het scherm.');
  st.intro=true;bewaar();dicht()};
+// bij elke start: nog niets afgerond = de hele intro, anders een kort welkom terug
+VERHAAL.welkom=async()=>{if(!aantal()&&!st.deur)return VERHAAL.intro();const n=nogNodig();
+ await zeg('saartje',`Welkom terug! Op dit plein ontdek je of ICT bij jou past. Elke plek die je afrondt, gaat een stuk van de wereld aan.\n${st.deur?'Je hebt al een deur gekozen. Rondkijken mag, en je kunt elke plek nog een keer doen.':n?`Nog ${n} ${n===1?'plek':'plekken'} en de deuren gaan open. Welke, dat kies je zelf.`:'De deuren zijn open. Daar kies je wat bij jou past. Je mag ook eerst nog een andere plek doen.'}`);dicht()};
 
 // korte terugblik na elke plek
 async function terugblik(id,wie,intro){const v={leuk:['Vond je dit leuk?',[['ja','Ja'],['mwah','Een beetje'],['nee','Nee']]],lukt:['Lukte het?',[['ja','Ja'],['door','Nog niet alles, maar ik wilde doorgaan'],['stop','Niet echt, ik wilde liever stoppen']]],vaker:['Zou je dit vaker willen doen?',[['ja','Ja'],['misschien','Misschien'],['nee','Nee']]]};

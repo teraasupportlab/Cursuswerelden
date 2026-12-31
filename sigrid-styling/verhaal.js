@@ -22,11 +22,14 @@ async function hoeZeker(id,wie,t){const k=Object.keys(ZEKER),i=await kies(wie,t+
 const samen=()=>el('p',{cls:'klein',tekst:'Werk je met z’n tweeën? Eén leest voor, de ander kiest. Wissel na elke stap.'});
 
 VERHAAL.intro=async()=>{
- await zeg('sigrid','Welkom! Ik ben Sigrid. Dit wordt mijn stylingstudio. Hier geven we straks kledingadvies en maken we foto’s van outfits.\nMaar kijk eens rond: overal dozen, en geen computer die het doet.');
- await zeg('aadje','Dozen! Ik pak ze meteen uit!');
+ await zeg('saartje','Hoi! Ik ben sAArtje. Welkom in de studio van Sigrid. Hier geeft ze straks kledingadvies en maakt ze foto’s van outfits. Jij regelt de ICT, van de eerste vraag tot de oplevering.\nMaar kijk eens rond: overal dozen, en geen computer die het doet.');
+ await zeg('aadje','En ik ben AAdje! Dozen! Ik pak ze meteen uit!');
  await zeg('saartje','Rustig, AAdje. Een goede ICT’er vraagt eerst wat de klant nodig heeft. Anders sluit je straks het verkeerde aan.');
  await zeg('saartje','Er zijn zes plekken. Je begint bij de ontvangst. Daarna kies je zelf je volgorde. De oplevering komt als laatste.\nAlles wat je doet, komt op je werkbon. Die open je met de gele knop bovenin.');
  st.intro=true;bewaar();dicht()};
+// bij elke start: nog niets afgerond = de hele intro, anders een kort welkom terug
+VERHAAL.welkom=async()=>{if(!aantal())return VERHAAL.intro();
+ await zeg('saartje',isOpen()?'Welkom terug in de studio van Sigrid! Alles is klaar en de studio is open, en dat komt door jou.\nKijk gerust rond. Je werkbon open je met de gele knop bovenin.':`Welkom terug in de studio van Sigrid! Jij regelt hier de ICT, van de eerste vraag tot de oplevering. Bij elke klus die je afrondt, komt een stuk van de studio tot leven.\n${VOLG.slice(1,5).some(k=>!st.klaar[k])?'Kies zelf met welke plek je verdergaat. De oplevering komt als laatste.':'Alleen de oplevering moet nog. Loop er maar naartoe!'}`);dicht()};
 
 // ---------- 1. ontvangst ----------
 VERHAAL.ontvangst=async()=>{const S=n=>`Stap ${n} van 4`;zicht('overzicht');
