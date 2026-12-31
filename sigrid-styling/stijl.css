@@ -12,7 +12,7 @@ h1,h2{line-height:1.1;margin:0;text-wrap:balance}
 #start h1{font-size:clamp(38px,5vw,64px);font-weight:800;letter-spacing:-.02em}
 .naaroverzicht{display:inline-block;padding:8px 0;margin-bottom:14px;color:#f8dccb;font-size:16px}.naaroverzicht:hover{color:#fff}.naaroverzicht:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #start p{max-width:34em;margin:16px 0 0;font-size:20px}
-#start .klein{font-size:16px;color:#f8dccb;margin-top:22px}
+#start .klein{font-size:12px;font-style:italic;color:#f8dccb;margin-top:22px}
 #begin{margin-top:26px;padding:14px 34px;border:0;border-radius:12px;background:#ffd166;color:#2b1a14;font-size:21px;font-weight:700}
 #begin:hover{background:#ffe09a}#begin:disabled{opacity:.6}
 .gidsen{display:flex;justify-content:center;align-items:end}
@@ -98,7 +98,7 @@ body:not(.plat) .punt.deur span{display:none}
 /* telefoon liggend: gesprek rechts, wereld links */
 @media(orientation:landscape) and (max-height:560px){
  #start{grid-template-columns:1fr auto;padding:14px 24px;align-content:center;gap:12px}.gidsen{order:0}.gidsen img{height:58vh}.gidsen figcaption{font-size:13px}.gidsen b{font-size:16px}
- #start h1{font-size:32px}#start p{font-size:16px;margin-top:8px}#start .klein{font-size:13px;margin-top:10px}.naaroverzicht{margin-bottom:4px;padding:2px 0}#begin{margin-top:12px;padding:10px 28px;font-size:18px}
+ #start h1{font-size:32px}#start p{font-size:16px;margin-top:8px}#start .klein{font-size:11px;margin-top:10px}.naaroverzicht{margin-bottom:4px;padding:2px 0}#begin{margin-top:12px;padding:10px 28px;font-size:18px}
  body{font-size:16px}
  #paneel,#paneel.groot{left:auto;right:8px;top:54px;bottom:auto;transform:none;width:min(46vw,460px);max-height:calc(100vh - 86px);padding:10px 14px 12px;border-radius:14px}
  .kop canvas{width:36px;height:36px}.kop strong{font-size:17px}.stap,.lees{font-size:14px}.lees span{display:none}
