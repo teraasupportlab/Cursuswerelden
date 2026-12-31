@@ -19,9 +19,10 @@ function kop(id){const c=canvas(88,88),g=c.getContext('2d');if(ROBOTS[id]){const
 const pan=$('paneel');
 function dicht(){pan.hidden=true;document.body.classList.remove('paneel-open');pan.replaceChildren();zwijg()}
 function paneel(wie,inhoud,knoppen,o={}){zwijg();const w=WIE[wie];pan.className=o.groot?'groot':'';pan.style.setProperty('--wie',w.kl);
- const lees=el('button',{cls:'lees',type:'button','aria-label':'Lees voor',title:'Lees voor',onclick:()=>leesVoor(lees)});lees.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Lees voor</span>';
+ const luister=STEMMEN.includes(wie)?'Luister':'Lees voor';pan.dataset.wie=wie;
+ const lees=el('button',{cls:'lees',type:'button','aria-label':luister,title:luister,'data-rust':luister,onclick:()=>leesVoor(lees,wie,pan)});lees.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>'+luister+'</span>';
  const body=el('div',{cls:'tekst'},...inhoud);pan.replaceChildren(el('div',{cls:'kop'},kop(wie),el('strong',{tekst:w.naam}),o.stap&&el('span',{cls:'stap',tekst:o.stap}),lees),body,el('div',{cls:'knoppen'+(o.kolom?' kolom':'')},...knoppen));pan.hidden=false;document.body.classList.add('paneel-open');pan.scrollTop=0;
- const txt=body.textContent;spreker=wie;spreekTot=tijd+Math.min(5,.6+txt.length*.035);(o.focus||pan).focus({preventScroll:true})}
+ const txt=body.textContent;spreker=wie;spreekTot=tijd+Math.min(5,.6+txt.length*.035);(o.focus||pan).focus({preventScroll:true});praatVanzelf()}
 const knop=(t,fn,cls='')=>el('button',{type:'button',cls,tekst:t,onclick:fn});
 const zolang=(r,f)=>v=>{if(r===run)f(v)};
 function zeg(wie,tekst,o={}){return new Promise(ok=>{const r=run,k=knop(o.knop||'Verder',zolang(r,ok),'hoofd');paneel(wie,[...alineas(tekst),o.extra],[k],{...o,focus:k})})}
@@ -33,9 +34,8 @@ async function vraag(wie,tekst,opties,goed,uitleg,o={}){let uit=[];for(;;){const
 const wacht=ms=>new Promise(ok=>{const r=run;setTimeout(()=>r===run&&ok(),ms)});
 
 // ---------- voorlezen en geluid ----------
-function zwijg(){if(window.speechSynthesis)speechSynthesis.cancel()}
-function leesVoor(b){if(!window.speechSynthesis)return;if(speechSynthesis.speaking){zwijg();return}const nl=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('nl')),s=nl.find(v=>v.localService)||nl[0];if(!s){b.querySelector('span').textContent='Geen Nederlandse stem op dit apparaat';return}
- const bits=[...pan.querySelectorAll('.tekst p,.tekst li,.tekst label,.tekst legend,.knoppen button')].map(e=>e.textContent.trim()).filter(Boolean).join('. ').replace(/sAArtje/g,'Saartje').replace(/AAdje/g,'Aadje').replace(/\.\./g,'.');const u=new SpeechSynthesisUtterance(bits);u.voice=s;u.lang=s.lang;u.rate=.95;const r=run;u.onstart=()=>{spreekTot=tijd+999};u.onend=u.onerror=()=>{if(r===run)spreekTot=0};speechSynthesis.speak(u)}
+// de stemmen zelf staan in stem.js
+opSpraak=aan=>{spreekTot=aan?tijd+999:0};
 let ac=null;
 function toon(soort){if(!geluid)return;try{ac=ac||new AudioContext();ac.resume();const n=soort==='aan'?[392,494,587,784,988]:soort==='deur'?[294,370,440,587]:[587,784];n.forEach((f,i)=>{const t=ac.currentTime+i*(soort==='goed'?.09:.13),o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0008,t+(soort==='goed'?.35:.9));o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1)})}catch(e){}}
 
@@ -128,10 +128,10 @@ function beginStand(){kijk.oog=[0,1.75,isOpen()?8.6:11.5];draai=st.klaar.ontvang
 function start3d(){if(DEC.plein||!gl)return;startMotor();bouwWereld();bouwLeven();bouwPoppen();for(const id of['saartje','aadje'])RP[id]={v:vlek(0,0,1)};schaduwKaart(DEC.plein);inrichten(st,'');beginStand();requestAnimationFrame(t=>{vorige=t;requestAnimationFrame(lus)})}
 $('weergave').onclick=()=>{const naar2d=!plat;if(naar2d||gl){zetPlat(naar2d,true);if(!plat)start3d();plein()}};
 if(!gl)$('weergave').hidden=true;
-$('terug').onclick=plein;$('beweging').onclick=()=>zetRust(!rustig,true);zetRust(rustig);$('geluid').onclick=e=>{geluid=!geluid;e.currentTarget.textContent=geluid?'Geluid uit':'Geluid aan';if(!geluid)zwijg()};
+$('terug').onclick=plein;$('beweging').onclick=()=>zetRust(!rustig,true);zetRust(rustig);$('geluid').onclick=e=>{geluid=!geluid;e.currentTarget.textContent=geluid?'Geluid uit':'Geluid aan';if(geluid)praatVanzelf();else zwijg()};
 $('wis').onclick=()=>$('wisvraag').showModal();$('wisja').onclick=()=>{st=leegSt();try{localStorage.removeItem(OPSLAG)}catch(e){}zr.fill(0);laatste='';$('wisvraag').close();if(!plat)beginStand();plein();setTimeout(()=>VERHAAL.intro(),600)};
 const menu=$('menu'),mk=$('menuknop'),menuDicht=()=>{menu.classList.remove('open');mk.setAttribute('aria-expanded','false')};mk.onclick=e=>{e.stopPropagation();const o=menu.classList.toggle('open');mk.setAttribute('aria-expanded',o)};menu.addEventListener('click',e=>{if(e.target.closest('button'))menuDicht()});addEventListener('pointerdown',e=>{if(!e.target.closest('#menu,#menuknop'))menuDicht()});addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open')){menuDicht();mk.focus()}});
 $('bonknop').onclick=()=>{$('boninhoud').replaceChildren(...bonInhoud());$('kaart').replaceChildren(...bonInhoud());$('bonmelding').textContent='';$('bondialoog').showModal();$('bondialoog').scrollTop=0};$('docent').onclick=()=>{$('docentinfo').showModal();$('docentinfo').scrollTop=0};for(const b of document.querySelectorAll('dialog [data-sluit]'))b.onclick=()=>b.closest('dialog').close();
 $('bonprint').onclick=()=>print();$('bonkopie').onclick=async()=>{let t='Gekopieerd.';try{await navigator.clipboard.writeText(bonTekst())}catch(e){t='Kopiëren lukt niet. Gebruik printen.'}$('bonmelding').textContent=t};
-$('begin').onclick=async()=>{$('start').hidden=true;$('app').hidden=false;try{if(!plat)start3d()}catch(e){console.error(e);zetPlat(true)}naar('plein',()=>{balk();pleinPunten();kompasTekenenAls();if(!st.intro)VERHAAL.intro()})};
+$('begin').onclick=async()=>{laadStemmen();$('start').hidden=true;$('app').hidden=false;try{if(!plat)start3d()}catch(e){console.error(e);zetPlat(true)}naar('plein',()=>{balk();pleinPunten();kompasTekenenAls();if(!st.intro)VERHAAL.intro()})};
 laadRobots().then(()=>{let p=null;try{p=localStorage.getItem(OPSLAG+'_plat')}catch(e){}zetPlat(!gl||p==='1'||(p==null&&innerWidth<700));for(const id of['saartje','aadje'])$('gids-'+id).src=ROBOTBEELD[id];$('begin').disabled=false;$('begin').textContent=st.intro?'Ga verder':'Begin'});

@@ -146,3 +146,5 @@ dialog{border-left:8px solid var(--k1);background:#f0f0f0}dialog::backdrop{backg
 @media(orientation:landscape) and (max-height:560px){#paneel,#paneel.groot{border-left-width:6px}}
 @media(orientation:portrait) and (max-width:820px){#paneel{border-left-width:6px}}
 @media print{#paneel,dialog{border:0}}
+/* luisterknop */
+.lees.bezig{background:var(--wie);border-color:var(--wie);color:#fff}.lees.bezig:hover{background:var(--wie)}.lees.laadt svg{animation:laadt 1s ease-in-out infinite alternate}@keyframes laadt{to{opacity:.25}}.rustig .lees.laadt svg{animation:none;opacity:.4}
