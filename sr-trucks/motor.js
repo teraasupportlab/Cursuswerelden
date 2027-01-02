@@ -45,9 +45,9 @@ class Bouw{
 // ---------- shaders ----------
 const KOP='#version 300 es\nprecision highp float;precision highp int;precision highp sampler2DShadow;\n';
 const LICHT=`uniform vec3 uCam,uSun;uniform vec4 uZ[7];uniform float uAlles,uDag,uMist,uT,uEigen;uniform mat4 uLVP;uniform sampler2DShadow uSh;
-float leven(vec3 p){float a=uAlles;for(int i=0;i<7;i++)a=max(a,1.-smoothstep(uZ[i].z-5.,uZ[i].z,distance(p.xz,uZ[i].xy)));return a;}
-float golf(vec3 p){float a=0.;for(int i=0;i<7;i++){float d=distance(p.xz,uZ[i].xy)-uZ[i].z+2.;a+=exp(-d*d*.5)*uZ[i].w;}return a;}
-float schaduw(vec3 p,vec3 n){vec4 q=uLVP*vec4(p+n*.05,1.);vec3 s=q.xyz*.5+.5;if(s.x<0.||s.y<0.||s.x>1.||s.y>1.)return 1.;s.z-=.0012;float r=0.,k=1./2048.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)r+=texture(uSh,vec3(s.xy+vec2(x,y)*k*1.4,s.z));return r/9.;}
+float leven(vec3 p){float a=uAlles;if(a>.99)return 1.;for(int i=0;i<7;i++)a=max(a,1.-smoothstep(uZ[i].z-5.,uZ[i].z,distance(p.xz,uZ[i].xy)));return a;}
+float golf(vec3 p){float a=0.;for(int i=0;i<7;i++)if(uZ[i].w>.002){float d=distance(p.xz,uZ[i].xy)-uZ[i].z+2.;a+=exp(-d*d*.5)*uZ[i].w;}return a;}
+float schaduw(vec3 p,vec3 n){vec4 q=uLVP*vec4(p+n*.05,1.);vec3 s=q.xyz*.5+.5;if(s.x<0.||s.y<0.||s.x>1.||s.y>1.)return 1.;s.z-=.0012;float r=0.,k=1./2048.;for(int x=0;x<2;x++)for(int y=0;y<2;y++)r+=texture(uSh,vec3(s.xy+(vec2(x,y)-.5)*k*2.4,s.z));return r*.25;}
 vec3 hemelkleur(vec3 d){float h=clamp(d.y,0.,1.);vec3 a=mix(vec3(.06,.085,.17),vec3(.62,.83,.92),uDag),b=mix(vec3(.006,.01,.035),vec3(.12,.42,.68),uDag);vec3 c=mix(a,b,pow(h,.55));float s=max(dot(d,uSun),0.);return c+mix(vec3(.10,.13,.22),vec3(1.,.75,.4),uDag)*(pow(s,12.)*.18+pow(s,400.)*2.5);}
 vec3 toon(vec3 c){c=c*(c*2.2+.04)/(c*(c*1.95+.62)+.12);return pow(clamp(c,0.,1.),vec3(1./2.2));}
 // zachte studio-weerspiegeling: donkere vloer, lichte lucht en twee lichtbakken
@@ -61,9 +61,24 @@ vec3 materiaal(vec3 col,vec3 n,vec3 p,vec3 v,float g,vec3 hemi,float sh){vec3 X=
  vec3 h=normalize(K+v);float gl=mix(260.,9.,sqrt(ruw));o+=vec3(1.,.96,.9)*pow(max(dot(n,h),0.),gl)*(.5*(1.-ruw)+.035)*(1.-stof);
  o+=col*haar*(pow(max(1.-abs(dot(n,normalize(h+vec3(0.,.25,0.)))-.93)*6.,0.),2.)*.35);
  o+=col*stof*pow(1.-nv,3.)*.5;o+=glas*col*1.6;return o;}
-vec3 belicht(vec3 col,vec3 n,vec3 p,float em){float g=-em;em=max(em,0.);vec3 v=normalize(uCam-p);if(dot(n,v)<0.)n=-n;float a=max(leven(p),uEigen),l=dot(col,vec3(.3,.6,.1));col=mix(mix(vec3(l)*vec3(.62,.74,.9),col,.36)*.5,col,a);
+// oppervlakken van de omgeving: hout, bladeren, metaal, baksteen, stucwerk, gras, asfalt, dakpannen en planken
+float rH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*1.7+p.y*p.y);}
+float rN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(rH(i),rH(i+vec2(1,0)),f.x),mix(rH(i+vec2(0,1)),rH(i+vec2(1,1)),f.x),f.y);}
+void oppervlak(float g,inout vec3 col,vec3 n,vec3 p,inout float gl){bool plat=abs(n.y)>.7;float d=distance(p,uCam),dicht=1.-smoothstep(5.,16.,d),mid=1.-smoothstep(16.,48.,d);vec2 q=plat?p.xz:vec2(dot(p,normalize(vec3(n.z,0.,-n.x)+vec3(1e-5))),p.y);
+ if(!plat&&abs(n.y)<.5&&p.y>-.1)col*=mix(.76,1.,smoothstep(0.,.5,p.y));
+ if(g<7.5)return;
+ if(g<8.5||g>15.5){float w=rN(vec2(q.x*4.,q.y*.6)),f=d<16.?rN(vec2(q.x*46.+w*7.,q.y*2.1)):.5,k=rN(vec2(q.x*9.+w*3.,q.y*.7));col*=mix(1.,.78+.24*f+.2*k,max(dicht,.25*mid));gl=.5;
+  if(g>15.5&&plat){float b=floor(q.x/.82),s=floor(q.y/3.4+rH(vec2(b,3.))*4.);col*=.88+.24*rH(vec2(b,s));float v=abs(fract(q.y/3.4+rH(vec2(b,3.))*4.)-.5);col*=1.-.35*dicht*smoothstep(.4975,.499,v);gl=.9;}}
+ else if(g<9.5){col*=.9+.2*rN(q*9.);gl=.35;}
+ else if(g<10.5){gl=1.7;}
+ else if(g<11.5){vec2 b=q/vec2(.3,.1);vec2 w=fwidth(b)*1.2+.02;float r=floor(b.y);b.x+=.5*mod(r,2.);vec2 f=abs(fract(b)-.5);vec2 k=smoothstep(vec2(.5)-vec2(.035,.09)-w,vec2(.5)-vec2(.035,.09)+w*.3,f);float v=max(k.x,k.y),h=rH(vec2(floor(b.x),r));vec3 s=col*(.78+.4*h);col=mix(col,mix(s,mix(col,vec3(.62,.58,.53),.55),v*.8),mid);col*=.94+.12*rN(q*.7);gl=.06;}
+ else if(g<12.5){if(d<16.)col*=mix(1.,.95+.06*rN(q*38.)+.04*rN(q*9.),dicht);col*=.96+.07*rN(q*.9);gl=.05;}
+ else if(g<13.5){col*=.72+.34*rN(q*.55)+.26*rN(q*vec2(17.,13.))*mid+.12*rN(q*3.);gl=0.;}
+ else if(g<14.5){col*=.9+.16*rN(q*.5)+.05*rN(q*6.)*mid+.2*(rN(q*70.)-.5)*dicht;gl=.25;}
+ else{float y=p.y*1.5/.3,r=fract(y),x=fract(q.x/.28+.5*mod(floor(y),2.));col*=mix(1.,(.66+.5*r)*(.84+.22*sin(x*3.1416))*(.86+.28*rH(vec2(floor(q.x/.28+.5*mod(floor(y),2.)),floor(y)))),mid);gl=.15;}}
+vec3 belicht(vec3 col,vec3 n,vec3 p,float em){float g=-em;em=max(em,0.);vec3 v=normalize(uCam-p);if(dot(n,v)<0.)n=-n;float gl0=.14;if(g<.5||g>7.5)oppervlak(g,col,n,p,gl0);float a=max(leven(p),uEigen),l=dot(col,vec3(.3,.6,.1));col=mix(mix(vec3(l)*vec3(.62,.74,.9),col,.36)*.5,col,a);
  float sh=schaduw(p,n),d=max(dot(n,uSun),0.)*sh;vec3 hemi=mix(vec3(.36,.31,.27),mix(vec3(.46,.54,.68),vec3(.56,.68,.80),uDag),n.y*.5+.5);
- hemi*=mix(.5,1.,max(uDag,a));vec3 o=col*(hemi*mix(.92,1.2,a)+mix(vec3(.20,.24,.36),vec3(1.5,1.28,1.0),max(uDag*.6,a))*d);float f=pow(1.-max(dot(n,v),0.),4.);o+=f*.05*hemi;if(g>.5)o=materiaal(col,n,p,normalize(uCam-p),g,hemi,sh)*mix(.42,1.,max(a,uDag));
+ hemi*=mix(.5,1.,max(uDag,a));vec3 o=col*(hemi*mix(.92,1.2,a)+mix(vec3(.20,.24,.36),vec3(1.5,1.28,1.0),max(uDag*.6,a))*d);float f=pow(1.-max(dot(n,v),0.),4.);o+=f*.05*hemi;if(g>.5&&g<7.5)o=materiaal(col,n,p,normalize(uCam-p),g,hemi,sh)*mix(.42,1.,max(a,uDag));else if(g>-.5){vec3 R=reflect(-v,n);float fr=gl0*(.05+.8*pow(1.-max(dot(n,v),0.),5.));o+=hemi*mix(.3,1.7,smoothstep(-.2,.7,R.y))*fr*mix(.45,1.,a)+vec3(1.,.9,.75)*pow(max(dot(n,normalize(v+uSun)),0.),70.)*gl0*sh*.35*max(uDag*.6,a);if(g>8.5&&g<9.5)o+=col*vec3(.9,1.,.45)*max(dot(-n,uSun),0.)*.55*sh*max(uDag*.6,a);}
  o+=col*em*mix(.08,1.,a)+vec3(.2,.55,1.)*golf(p)*.5;float m=1.-exp(-pow(distance(p,uCam)*uMist,2.));return mix(o,hemelkleur(normalize(vec3(p.x-uCam.x,0.02,p.z-uCam.z))),m);}`;
 const P={};
 function prog(n,vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,KOP+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(n+': '+gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(n+': '+gl.getProgramInfoLog(p));
@@ -74,7 +89,7 @@ function startMotor(){
  prog('vorm',MV+`layout(location=0)in vec3 a;layout(location=1)in vec3 n;layout(location=2)in vec3 c;layout(location=3)in float e;out vec3 vP,vN,vC;out float vE;void main(){vP=zet(a);vN=dr(n);vC=c;vE=e;gl_Position=uVP*vec4(vP,1.);}`,LICHT+`in vec3 vP,vN,vC;in float vE;out vec4 o;void main(){o=vec4(toon(belicht(vC,normalize(vN),vP,vE)),1.);}`);
  prog('diep',`uniform mat4 uVP;layout(location=0)in vec3 a;void main(){gl_Position=uVP*vec4(a,1.);}`,`void main(){}`);
  prog('plaat',`uniform mat4 uVP;layout(location=0)in vec3 a;layout(location=1)in vec2 b;out vec3 vP;out vec2 q;void main(){vP=a;q=b;gl_Position=uVP*vec4(a,1.);}`,LICHT+`uniform sampler2D uTex;uniform vec3 uN;uniform float uGloei,uKnip;in vec3 vP;in vec2 q;out vec4 o;void main(){vec4 t=texture(uTex,q);if(t.a<uKnip)discard;vec3 c=pow(t.rgb/max(t.a,.001),vec3(2.2));vec3 r=mix(belicht(c,uN,vP,0.),c*1.25*mix(.5,1.,leven(vP)),uGloei);o=vec4(toon(r)*t.a,t.a);}`);
- prog('hemel',`out vec2 q;void main(){q=vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.;gl_Position=vec4(q,0.,1.);}`,LICHT+`uniform vec3 uX,uY,uV;uniform vec4 uTan;uniform float uKamer;in vec2 q;out vec4 o;
+ prog('hemel',`out vec2 q;void main(){q=vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.;gl_Position=vec4(q,1.,1.);}`,LICHT+`uniform vec3 uX,uY,uV;uniform vec4 uTan;uniform float uKamer;in vec2 q;out vec4 o;
  float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
  void main(){vec3 d=normalize(uX*(q.x+uTan.w)*uTan.x+uY*(q.y-uTan.z)*uTan.y-uV);vec3 c;if(uKamer>.5){float g=length(vec2(q.x*.8,q.y-.2));c=mix(vec3(.16,.42,.42),vec3(.02,.10,.115),smoothstep(0.,1.5,g));}else{c=hemelkleur(d);if(d.y>.015){vec2 p=d.xz/(d.y+.12)*1.1+uT*.006;float f=ns(p)*.5+ns(p*2.1)*.27+ns(p*4.3)*.15+ns(p*8.7)*.08;f=smoothstep(.5,.78,f)*smoothstep(.015,.25,d.y);c=mix(c,mix(vec3(.055,.07,.13),vec3(1.05,1.,.96),uDag),f*.75);if(d.y>.06){vec2 k=d.xz/(d.y+.35)*95.;float s=step(.988,h(floor(k)))*smoothstep(.32,.0,length(fract(k)-.5));c+=s*.9*(1.-uDag)*(1.-f)*smoothstep(.06,.3,d.y);}}}o=vec4(toon(c),1.);}`);
  prog('snipper',`uniform mat4 uVP;uniform vec3 uO,uX,uY;uniform float uS;out vec3 c;float h(float n){return fract(sin(n*91.7)*4375.5);}void main(){float i=float(gl_InstanceID);vec2 k=vec2(gl_VertexID&1,gl_VertexID>>1)-.5;float a=h(i)*6.283,r=2.+h(i+.3)*5.,s=max(uS-h(i+.7)*.5,0.);vec3 v=vec3(cos(a)*r*.6,7.+h(i+.1)*6.,sin(a)*r*.6);vec3 p=uO+v*(1.-exp(-s*1.3))/1.3-vec3(0.,1.15*s*s*.62,0.);p.x+=sin(s*3.+i)*.25;float g=s*5.+i;k*=.16;k.y*=.55+.45*cos(g);p+=uX*(k.x*cos(g*.3)-k.y*sin(g*.3))+uY*(k.x*sin(g*.3)+k.y*cos(g*.3));int m=gl_InstanceID%4;c=m==0?vec3(.94,.64,.26):m==1?vec3(.15,.78,.76):m==2?vec3(.95,.35,.6):vec3(1.);gl_Position=s<=0.?vec4(2.,2.,2.,1.):uVP*vec4(p,1.);}`,`in vec3 c;out vec4 o;uniform float uS;void main(){o=vec4(c,1.)*clamp(5.-uS,0.,1.);}`);
@@ -100,12 +115,16 @@ let dpr=Math.min(devicePixelRatio||1,1.5),snip=null;
 function schaduwKaart(s){const c=s.midden,r=s.straal,L=look(add(c,mul(ZON,r*2)),c),o=[1/r,0,0,0,0,1/r,0,0,0,0,-2/(r*4),0,0,0,-1,1];s.lvp=mm(o,L.m);gl.bindFramebuffer(gl.FRAMEBUFFER,schF);gl.viewport(0,0,2048,2048);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(P.diep.p);gl.uniformMatrix4fv(P.diep.u.uVP,false,s.lvp);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,3);trek(s.mesh);gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
 function stel(n,s,t){const{p,u}=P[n];gl.useProgram(p);gl.uniformMatrix4fv(u.uVP,false,kijk.VP);gl.uniform3fv(u.uCam,kijk.oog);gl.uniform3fv(u.uSun,ZON);gl.uniform4fv(u.uZ,s.zones||Array(28).fill(0));gl.uniform1f(u.uAlles,s.zones?0:1);gl.uniform1f(u.uDag,s.dag??1);gl.uniform1f(u.uMist,s.mist||0);gl.uniform1f(u.uT,t);gl.uniformMatrix4fv(u.uLVP,false,s.lvp);gl.uniform1i(u.uSh,1);return u}
 function richtCamera(){const w=cv.clientWidth,h=cv.clientHeight,W=Math.round(w*dpr),H=Math.round(h*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}kijk.W=w;kijk.H=h;const asp=w/h,fov=asp<1?Math.min(1.35,kijk.fov*1.35):kijk.fov,T=1/Math.tan(fov/2),n=.1,f=260,s=kijk.schuif,sx=kijk.schuifX,L=look(kijk.oog,kijk.punt);kijk.as=L;kijk.tan=[asp/T,1/T];kijk.VP=mm([T/asp,0,0,0,0,T,0,0,sx,-s,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0],L.m)}
+// staat iets helemaal achter of naast het beeld? (d = plek gezien vanaf het oog)
+const buitenBeeld=d=>{const diep=-dot(d,kijk.as.z);return diep<-1.2||Math.abs(dot(d,kijk.as.x)-Math.max(diep,0)*kijk.tan[0]*kijk.schuifX)>Math.max(diep,0)*kijk.tan[0]+1.6};
 function teken(s,t){
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,schT);gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);
- gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);let u=stel('hemel',s,t);gl.uniform3fv(u.uX,kijk.as.x);gl.uniform3fv(u.uY,kijk.as.y);gl.uniform3fv(u.uV,kijk.as.z);gl.uniform4f(u.uTan,kijk.tan[0],kijk.tan[1],kijk.schuif,kijk.schuifX);gl.uniform1f(u.uKamer,s.zones?0:1);gl.bindVertexArray(leegVao);gl.drawArrays(gl.TRIANGLES,0,3);
- gl.enable(gl.DEPTH_TEST);u=stel('vorm',s,t);gl.uniform1f(u.uEigen,0);gl.uniformMatrix4fv(u.uMod,false,M.I());trek(s.mesh);trekMensen(u,s.mesh.mens,null,0);
- for(const f of Object.values(s.fig||{}))if(f.zicht&&(f.mesh.n||f.mesh.mens)&&!(f.mid&&dot(sub(f.mid,kijk.oog),kijk.as.z)>1.2)){const F=f.m||mm(M.T(f.x,f.y||0,f.z),M.RY(f.r||0));gl.uniform1f(u.uEigen,f.eigen||0);gl.uniformMatrix4fv(u.uMod,false,F);trek(f.mesh);trekMensen(u,f.mesh.mens,F,f.eigen)}
+ // van voor naar achter: robots, figuren, wereld en als laatste de lucht, alleen waar die te zien is
+ gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);let u=stel('vorm',s,t);
  gl.uniform1f(u.uEigen,1);for(const pop of s.poppen||[])for(const d of pop)if(d.m){gl.uniformMatrix4fv(u.uMod,false,d.m);trek(d.mesh.fijn&&Math.hypot(d.m[12]-kijk.oog[0],d.m[13]-kijk.oog[1],d.m[14]-kijk.oog[2])<3.2?d.mesh.fijn:d.mesh)}
+ for(const f of Object.values(s.fig||{}))if(f.zicht&&(f.mesh.n||f.mesh.mens)&&!(f.mid&&buitenBeeld(sub(f.mid,kijk.oog)))){const F=f.m||mm(M.T(f.x,f.y||0,f.z),M.RY(f.r||0));gl.uniform1f(u.uEigen,f.eigen||0);gl.uniformMatrix4fv(u.uMod,false,F);trek(f.mesh);trekMensen(u,f.mesh.mens,F,f.eigen)}
+ gl.uniform1f(u.uEigen,0);gl.uniformMatrix4fv(u.uMod,false,M.I());trek(s.mesh);trekMensen(u,s.mesh.mens,null,0);
+ gl.depthFunc(gl.LEQUAL);u=stel('hemel',s,t);gl.uniform3fv(u.uX,kijk.as.x);gl.uniform3fv(u.uY,kijk.as.y);gl.uniform3fv(u.uV,kijk.as.z);gl.uniform4f(u.uTan,kijk.tan[0],kijk.tan[1],kijk.schuif,kijk.schuifX);gl.uniform1f(u.uKamer,s.zones?0:1);gl.bindVertexArray(leegVao);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthFunc(gl.LESS);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);u=stel('plaat',s,t);gl.uniform1i(u.uTex,0);
  const toonPlaat=p=>{if(p.uit)return;gl.uniform3fv(u.uN,p.n);gl.uniform1f(u.uGloei,p.gloei);gl.uniform1f(u.uKnip,p.knip);gl.bindTexture(gl.TEXTURE_2D,p.tex);gl.bindVertexArray(p.a);gl.drawArrays(gl.TRIANGLES,0,6)};
  for(const p of Object.values(s.platen))toonPlaat(p);gl.depthMask(false);for(const p of s.vlekken||[])toonPlaat(p);gl.depthMask(true);for(const p of s.robots||[])toonPlaat(p);

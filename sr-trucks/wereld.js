@@ -25,12 +25,7 @@ const SRV=[.35,.85,-1.2],STICK=[1.17,.85,-.82];
 // van plek-maten naar studio-maten
 const W=(id,[x,y,z])=>{const p=PLEKKEN[id],c=Math.cos(p.r),s=Math.sin(p.r);return[p.x+x*c+z*s,y,p.z-x*s+z*c]};
 // ---------- losse onderdelen ----------
-// personen: zie mensen.js
-function plant(b,x,z,s=1,y=0){b.cil(x,y,z,.15*s,.32*s,'#e9dccf',0,.2*s,14);for(let i=0;i<9;i++){const a=i*2.4,r=(.2+.05*(i%3))*s,h=(.62+.13*(i%4))*s;b.staaf([x,y+.3*s,z],[x+Math.cos(a)*r,y+h,z+Math.sin(a)*r],.02*s,'#4d8a4a');b.bol(x+Math.cos(a)*r*1.15,y+h,z+Math.sin(a)*r*1.15,.11*s,i%2?'#5d9d55':'#77b062',0,1.5,0,1,8)}}
-function tafel(b,x,z,w,d,r=0,kl='#ead9c4',h=.74){b.op(x,0,z,r,b=>{b.doos(0,h-.05,0,w,.05,d,kl);for(const i of[-1,1])for(const k of[-1,1])b.doos(i*(w/2-.07),0,k*(d/2-.07),.05,h-.05,.05,'#4c4543')})}
-function stoel(b,x,z,r,kl=K.zalm){b.op(x,0,z,r,b=>{b.doos(0,.43,0,.42,.05,.42,kl);b.doos(0,.55,-.2,.4,.36,.04,kl);for(const i of[-1,1]){for(const k of[-1,1])b.doos(i*.17,0,k*.17,.035,.43,.035,'#4b4543');b.doos(i*.17,.45,-.2,.03,.2,.03,'#4b4543')}})}
-function laptop(b,x,y,z,r,c,o={}){let p;b.op(x,y,z,r,b=>{const w=o.w||.46,h=w*.64;b.doos(0,0,w*.36,w,.02,w*.68,'#aab2b6');b.doos(0,.02,w*.28,w*.88,.004,w*.36,'#3a4246');b.doos(0,.02,-.02,w,h,.018,'#2b3235');if(c)p=maak(b,0,.035,-.004,w*.93,h*.9,c,{gloei:.95})});return p}
-function monitor(b,x,y,z,w,c){const h=w*.6;b.doos(x,y,z,w*.3,.02,.2,K.zwart);b.doos(x,y,z-.04,.05,.25,.04,K.zwart);b.doos(x,y+.17,z-.02,w+.05,h+.05,.035,K.zwart);return maak(b,x,y+.195,z+.004,w,h,c,{gloei:.95})}
+// personen: zie mensen.js; planten, bomen en meubels: zie omgeving.js
 function doosje(b,x,y,z,w,h,d,r=0){b.op(x,y,z,r,b=>{b.doos(0,0,0,w,h,d,'#c8a46e');b.doos(0,h,0,w,.004,d*.14,'#e9dcb8');b.doos(0,h*.3,d/2+.003,w*.3,h*.25,.004,'#a37d4d')})}
 function tekst(g,t,x,y,m,kl='#fff',dik=700,lijn='center'){g.fillStyle=kl;g.textAlign=lijn;g.textBaseline='middle';g.font=`${dik} ${m}px "Segoe UI",sans-serif`;g.fillText(t,x,y)}
 
@@ -40,13 +35,15 @@ function lantaarn(b,x,z,h=6){b.cil(x,0,z,.09,h,K.zwart,0,.06,8);b.doos(x,h,z,.7,
 const LETTER=[[[[.5,.85],[.35,1],[.1,1],[0,.85],[0,.65],[.1,.53],[.4,.47],[.5,.35],[.5,.15],[.4,0],[.1,0],[0,.15]]],[[[.55,0],[.1,.65],[.1,.85],[.22,1],[.36,.88],[.34,.7],[.05,.35],[.05,.12],[.2,0],[.38,.05],[.55,.35]]],[[[0,0],[0,1],[.35,1],[.5,.87],[.5,.65],[.35,.52],[0,.52]],[[.25,.52],[.5,0]]]];
 // S&R als lijnen; plek(u,v) zet een punt op de zijkant of het dak
 function logo(b,plek,s,kl){LETTER.forEach((l,i)=>l.forEach(P=>{for(let k=1;k<P.length;k++){const q=([u,v])=>plek((u+i*.78-1.03)*s,v*s);b.buis(q(P[k-1]),q(P[k]),.06*s,kl,0,.06*s,6)}}))}
-function truck(b,kl,aan){
- b.doos(0,.45,0,1.9,.24,5.8,'#23282b');
- b.doos(0,.55,2.12,2.1,1.9,1.5,kl);b.doos(0,2.45,1.75,1.9,.3,.75,kl);b.doos(0,1.45,2.88,1.84,.8,.03,'#16293d',.1);
- for(const s of[-1,1]){b.doos(s*1.055,1.5,2.35,.02,.7,.75,'#16293d',.1);b.doos(s*1.2,1.5,2.75,.14,.5,.08,K.zwart);b.doos(s*.8,.72,2.89,.34,.2,.05,aan?'#fff3c9':'#8d949b',aan?3:0);b.doos(s*.9,.8,-2.92,.24,.14,.04,aan?'#ff3a2a':'#7c2a24',aan?2:0)}
- b.doos(0,.78,2.88,1.15,.5,.03,'#1b2026');b.doos(0,.4,2.93,2.1,.26,.12,'#e9eef3');
- b.doos(0,.72,-.8,2.2,2.4,4.2,'#f4f7fb');for(const s of[-1,1]){b.doos(s*1.105,.9,-.8,.02,.3,4.2,kl);logo(b,(u,v)=>[s*1.07,1.5+v,-.8-s*u],1.15,kl)}logo(b,(u,v)=>[v-.7,3.08,-.8+u],1.4,kl);
- for(const s of[-1,1])for(const z of[2.05,-1.5,-2.4]){b.buis([s*.72,.42,z],[s*1.08,.42,z],.42,'#15181b',0,.42,16);b.buis([s*1.08,.42,z],[s*1.095,.42,z],.2,'#aeb6bd',0,.2,12)}
+function truck(b,kl,aan){const lak=-1,zw='#15181b',gl='#0e1a28';
+ b.blok(0,.45,-.1,1.5,.22,5.5,'#23282b',.04,OMG.metaal);
+ // cabine: ronde neus, voorruit, dakspoiler, grille en bumper
+ b.blok(0,.5,2.14,2.12,1.98,1.5,kl,.17,lak);b.blok(0,2.3,1.78,1.96,.5,.8,kl,.16,lak);b.blok(0,1.42,2.87,1.86,.8,.08,gl,.035,lak);b.blok(0,2.27,2.9,1.9,.07,.2,zw,.03,lak);
+ b.blok(0,.74,2.87,1.3,.54,.08,zw,.03,lak);for(let i=0;i<5;i++)b.blok(0,.8+i*.095,2.915,1.2,.03,.03,'#aeb6bd',.01,OMG.metaal);b.blok(0,.3,2.84,2.14,.34,.26,'#dfe5eb',.08,lak);b.blok(0,.36,2.96,.52,.12,.03,'#f2d64b',.008);for(const s of[-1,1])b.buis([s*.1,1.44,2.92],[s*.1+.5,1.56,2.92],.012,zw,0,.008,6);
+ for(const s of[-1,1]){b.blok(s*1.04,1.45,2.34,.06,.74,.78,gl,.025,lak);b.blok(s*1.07,1.24,2.1,.03,.035,.2,'#dfe5eb',.01,OMG.metaal);b.buis([s*1.02,1.95,2.72],[s*1.22,1.95,2.82],.02,zw,0,.02,8);b.blok(s*1.25,1.5,2.82,.1,.52,.2,zw,.04,lak);b.blok(s*.82,.74,2.84,.34,.2,.12,aan?'#fff3c9':'#aab4bd',.04,aan?3:lak);b.blok(s*.9,.8,-2.93,.26,.14,.05,aan?'#ff3a2a':'#8c231c',.02,aan?2:lak);b.blok(s*1.0,.42,1.35,.16,.16,.5,zw,.03,OMG.metaal)}
+ // laadbak met randen, deuren aan de achterkant en zijbescherming
+ b.blok(0,.72,-.8,2.2,2.42,4.2,'#f4f7fb',.05,lak);for(const s of[-1,1]){b.blok(s*1.1,.9,-.8,.03,.3,4.1,kl,.01,lak);logo(b,(u,v)=>[s*1.07,1.5+v,-.8-s*u],1.15,kl);b.blok(s*1.02,.42,-.35,.05,.2,1.5,'#aeb6bd',.015,OMG.metaal);b.blok(s*.53,.85,-2.9,1.0,2.16,.03,'#e3e8ee',.012,lak);b.buis([s*.18,.9,-2.93],[s*.18,2.9,-2.93],.018,'#8b98a5',OMG.metaal,.018,8);for(const y of[.7,3.06])b.blok(s*1.06,y,-.8,.1,.08,4.22,'#aeb6bd',.02,OMG.metaal)}logo(b,(u,v)=>[v-.7,3.1,-.8+u],1.4,kl);
+ for(const s of[-1,1])for(const z of[2.05,-1.5,-2.4]){b.buis([s*.74,.42,z],[s*1.04,.42,z],.42,zw,-7,.42,36);b.buis([s*1.04,.42,z],[s*1.08,.42,z],.4,zw,-7,.34,36);b.buis([s*1.06,.42,z],[s*1.085,.42,z],.235,'#c3cad0',OMG.metaal,.215,28);b.buis([s*1.08,.42,z],[s*1.12,.42,z],.085,'#8b98a5',OMG.metaal,.06,18);for(let i=0;i<8;i++){const a=i*.785;b.buis([s*1.08,.42+Math.sin(a)*.15,z+Math.cos(a)*.15],[s*1.098,.42+Math.sin(a)*.15,z+Math.cos(a)*.15],.018,'#4b5559',OMG.metaal,.016,8)}}
  // lichtvlek op de grond voor een truck met koplampen aan
  if(aan)b.vlak([-.9,.05,3.1],[.9,.05,3.1],[1.7,.05,6.6],[-1.7,.05,6.6],hex('#5d5a48'),.8)}
 // ---------- maten van plek 3 tot en met 6 (in maten van de plek zelf) ----------
@@ -104,7 +101,7 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
  {const c=canvas(900,420),g=c.getContext('2d');g.clearRect(0,0,900,420);tekst(g,'S&R',450,160,300,'#ffffff',800);tekst(g,'TRUCKS',450,345,110,'#78b7f3',800);pl.vloer=maakPlaat([[-3,.03,5.6],[3,.03,5.6],[3,.03,2.8],[-3,.03,2.8]],{tex:maakTex(c),cv:c,gloei:.15})}
  // buurt: bomen en verlichte bedrijven in de verte
  const huizen=new Bouw();[[-44,-30,20,9],[-18,-42,26,8],[12,-44,20,11],[40,-36,18,8],[-50,4,10,8],[-38,48,24,9],[2,50,26,7],[40,47,20,10]].forEach(([x,z,w,h],i)=>{m.doos(x,-.4,z,w,h,10,['#4a5563','#5b5f6b','#46505a'][i%3]);const s=z>0?-1:1;for(let k=0;k<Math.floor(w/3.2);k++)if((k*7+i*3)%5<3)huizen.doos(x-w/2+2+k*3.2,h*.42,z+s*5.05,1.5,1.1,.04,i%2?'#ffd98a':'#bfe0ff',1.1)});fig.ramen={mesh:maakMesh(huizen),x:0,z:0,zicht:true,eigen:.8};
- for(const[x,z,s]of[[-27,16,1.5],[-28,8,1.2],[-27,-12,1.4],[-22,-22,1.5],[-6,-24,1.4],[8,-25,1.6],[20,-25,1.3],[43,-4,1.5],[42,8,1.2],[34,20,1.4],[-16,24,1.2],[18,25,1.2]]){m.cil(x,-.3,z,.2*s,2.2*s,'#5a4232',0,.12*s,8);m.bol(x,3*s,z,1.3*s,'#3f6a47',0,1.15,0,1,10);m.bol(x+.7*s,2.4*s,z+.3,.85*s,'#4c7a52',0,1,0,1,10)}
+ for(const[x,z,s]of[[-27,16,1.5],[-28,8,1.2],[-27,-12,1.4],[-22,-22,1.5],[-6,-24,1.4],[8,-25,1.6],[20,-25,1.3],[43,-4,1.5],[42,8,1.2],[34,20,1.4],[-16,24,1.2],[18,25,1.2]])m.op(0,-.3,0,0,m=>boom(m,x,z,s*1.1,Math.abs(Math.round(x))%2?2:0));
  const la=new Bouw();for(const[x,z]of[[-9,13],[9,13],[-19,-8],[-19,10],[16,-16.5],[39,-2]])lantaarn(la,x,z);fig.lantaarns={mesh:maakMesh(la),x:0,z:0,zicht:true,eigen:.7};
  // hek om het bedrijf, met een opening naar de weg
  const hek=(x0,z0,x1,z1,q=m)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/2.6)),P=i=>[mix(x0,x1,i/n),0,mix(z0,z1,i/n)];for(let i=0;i<=n;i++)q.cil(...P(i),.045,1.9,'#8b98a5',0,.045,6);for(const y of[.25,.8,1.35,1.85])q.staaf(add(P(0),[0,y,0]),add(P(n),[0,y,0]),.035,'#8b98a5')};

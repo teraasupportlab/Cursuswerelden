@@ -23,12 +23,7 @@ for(const p of Object.values(PLEKKEN)){p.bh=4.15;p.sx=p.x+Math.sin(p.r)*4.7;p.sz
 const W=(id,[x,y,z])=>{const p=PLEKKEN[id],c=Math.cos(p.r),s=Math.sin(p.r);return[p.x+x*c+z*s,y,p.z-x*s+z*c]};
 
 // ---------- losse onderdelen ----------
-// personen: zie mensen.js
-function plant(b,x,z,s=1,y=0){b.cil(x,y,z,.15*s,.32*s,'#e9dccf',0,.2*s,14);for(let i=0;i<9;i++){const a=i*2.4,r=(.2+.05*(i%3))*s,h=(.62+.13*(i%4))*s;b.staaf([x,y+.3*s,z],[x+Math.cos(a)*r,y+h,z+Math.sin(a)*r],.02*s,'#4d8a4a');b.bol(x+Math.cos(a)*r*1.15,y+h,z+Math.sin(a)*r*1.15,.11*s,i%2?'#5d9d55':'#77b062',0,1.5,0,1,8)}}
-function tafel(b,x,z,w,d,r=0,kl='#ead9c4',h=.74){b.op(x,0,z,r,b=>{b.doos(0,h-.05,0,w,.05,d,kl);for(const i of[-1,1])for(const k of[-1,1])b.doos(i*(w/2-.07),0,k*(d/2-.07),.05,h-.05,.05,'#4c4543')})}
-function stoel(b,x,z,r,kl=K.zalm){b.op(x,0,z,r,b=>{b.doos(0,.43,0,.42,.05,.42,kl);b.doos(0,.55,-.2,.4,.36,.04,kl);for(const i of[-1,1]){for(const k of[-1,1])b.doos(i*.17,0,k*.17,.035,.43,.035,'#4b4543');b.doos(i*.17,.45,-.2,.03,.2,.03,'#4b4543')}})}
-function laptop(b,x,y,z,r,c,o={}){let p;b.op(x,y,z,r,b=>{const w=o.w||.46,h=w*.64;b.doos(0,0,w*.36,w,.02,w*.68,'#aab2b6');b.doos(0,.02,w*.28,w*.88,.004,w*.36,'#3a4246');b.doos(0,.02,-.02,w,h,.018,'#2b3235');if(c)p=maak(b,0,.035,-.004,w*.93,h*.9,c,{gloei:.95})});return p}
-function monitor(b,x,y,z,w,c){const h=w*.6;b.doos(x,y,z,w*.3,.02,.2,K.zwart);b.doos(x,y,z-.04,.05,.25,.04,K.zwart);b.doos(x,y+.17,z-.02,w+.05,h+.05,.035,K.zwart);return maak(b,x,y+.195,z+.004,w,h,c,{gloei:.95})}
+// personen: zie mensen.js; planten, bomen en meubels: zie omgeving.js
 function doosje(b,x,y,z,w,h,d,r=0){b.op(x,y,z,r,b=>{b.doos(0,0,0,w,h,d,'#c8a46e');b.doos(0,h,0,w,.004,d*.14,'#e9dcb8');b.doos(0,h*.3,d/2+.003,w*.3,h*.25,.004,'#a37d4d')})}
 function raam(b,x,y,z,w,h){b.doos(x,y,z,w+.18,h+.18,.08,'#5c4a42');b.doos(x,y+.09,z+.04,w,h,.05,K.glas,.7);for(const i of[-.25,0,.25])b.doos(x+i*w,y+.09,z+.07,.05,h,.03,'#5c4a42');b.doos(x,y+.09+h*.5,z+.07,w,.05,.03,'#5c4a42')}
 // kledingrek en paspop: dit is een stylingstudio
@@ -163,7 +158,7 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
  F('zwaai','oplevering',b=>{mens(b,-1.1,-1.8,.1,{v:1,shirt:'#2f7f7b',haar:'#1d1512',huid:'#a86f47',lang:1,arm:'hoog'});mens(b,.15,-1.8,0,{shirt:'#f2c14e',haar:'#6b4a2f',bril:1,arm:'hoog'})});
  F('sigrid2','oplevering',b=>mens(b,2.1,-.6,-.15,{v:1,pas:0,shirt:'#3a241c',haar:'#c9803f',lang:1,sjaal:K.oranje,arm:'voor'}));V('oplevering',-1.75,-1.1,2.6,1.7);V('oplevering',1,-1.1,2.6,1.7);
  // wat losse aankleding langs de rand
- for(const[x,z]of[[-16.8,11],[16.8,11],[-6.2,12.6],[6.2,12.6]]){plant(b,x,z,1.7);vl.push(vlek(x,z,1.4))}for(const s of[-1,1])b.op(s*11.5,0,11.4,Math.PI,b=>{b.doos(0,.12,0,2.5,.32,.9,K.roest);b.doos(0,.4,-.36,2.5,.5,.22,K.roest);for(const k of[-1.2,1.2])b.doos(k,.12,0,.24,.56,.9,'#9c3d0c')});
+ for(const[x,z]of[[-16.8,11],[16.8,11],[-6.2,12.6],[6.2,12.6]]){plant(b,x,z,1.7);vl.push(vlek(x,z,1.4))}for(const s of[-1,1])b.op(s*11.5,0,11.4,Math.PI,b=>{zitbank(b,0,0,2.5,.9,K.roest,'#9c3d0c')});
  fig.muren={mesh:maakMesh(m),x:0,y:0,z:0,r:0,zicht:true};
  const S=DEC.plein={mesh:maakMesh(b),midden:[0,0,-1],straal:23,platen:pl,vlekken:vl,fig,zones:Array(24).fill(0),mist:.004,dag:.3,robots:[]};
  // camerastanden per plek (in plek-maten) en de staanplaatsen van de gidsen

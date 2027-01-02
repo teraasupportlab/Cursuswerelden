@@ -47,7 +47,7 @@ function handPunten(pols,U,N,duim,s=1,bocht=.25,spreid=.1){U=norm(U);N=norm(sub(
 // ---------- bouwen op de achtergrond ----------
 // taak: {soort:'aadje'|'saartje'}, {soort:'mens',o,ver} of {soort:'delen',o,ver} (losse lichaamsdelen om mee te bewegen)
 const DELEN_MENS=['romp','hoofd','arm-1','arm1','been-1','been1'];
-function voerUit(t){const f=FIJN,robot=t.soort==='aadje'||t.soort==='saartje';if(t.ver)FIJN=robot?1.6:2.7;let r;
+function voerUit(t){const f=FIJN,robot=t.soort==='aadje'||t.soort==='saartje';if(t.ver)FIJN=robot?1.85:2.7;let r;
  if(robot)r=t.soort==='aadje'?bouwAadje():bouwSaartje();else
  if(t.soort==='delen'){r={};for(const deel of DELEN_MENS)if(!t.o.zit||!deel.startsWith('been')){const b=new Bouw();persoon(b,0,0,0,{...t.o,deel});r[deel]=netData(b)}}
  else{const b=new Bouw();persoon(b,0,0,0,t.o);r=netData(b)}FIJN=f;return r}
@@ -68,4 +68,4 @@ function figuurVan(soort,o){const s=soort+JSON.stringify(o);let w=BEELD.get(s);i
 function kiesBeeld(w,a){if(a<11&&!w.gevraagd){w.gevraagd=true;BOUW.vraag({soort:w.soort,o:w.o},true).then(d=>w.fijn=laadNet(d))}return a<7.5&&w.fijn||w.ver||w.fijn}
 // zet een persoon neer in een bouwwerk; maakMesh geeft de lijst door aan het net
 function mens(b,x,z,r,o={}){const{y=0,...u}=o;b.op(x,y,z,r,b=>{(b.mens||(b.mens=[])).push({m:mm(M.T(b.ox,b.oy,b.oz),M.RY(b.r)),w:figuurVan('mens',u)})})}
-function trekMensen(u,lijst,F,eigen){if(!lijst)return;for(const q of lijst){const m=F?mm(F,q.m):q.m,d=sub([m[12],m[13]+1,m[14]],kijk.oog);if(dot(d,kijk.as.z)>1.2)continue;const k=kiesBeeld(q.w,Math.hypot(...d));if(!k)continue;gl.uniform1f(u.uEigen,Math.max(eigen||0,.85));gl.uniformMatrix4fv(u.uMod,false,m);trek(k)}}
+function trekMensen(u,lijst,F,eigen){if(!lijst)return;for(const q of lijst){const m=F?mm(F,q.m):q.m,d=sub([m[12],m[13]+1,m[14]],kijk.oog);if(buitenBeeld(d))continue;const k=kiesBeeld(q.w,Math.hypot(...d));if(!k)continue;gl.uniform1f(u.uEigen,Math.max(eigen||0,.85));gl.uniformMatrix4fv(u.uMod,false,m);trek(k)}}

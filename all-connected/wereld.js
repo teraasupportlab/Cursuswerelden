@@ -23,12 +23,7 @@ for(const p of Object.values(PLEKKEN)){p.bh=4.15;p.sx=p.x+Math.sin(p.r)*4.7;p.sz
 // van plek-maten naar studio-maten
 const W=(id,[x,y,z])=>{const p=PLEKKEN[id],c=Math.cos(p.r),s=Math.sin(p.r);return[p.x+x*c+z*s,y,p.z-x*s+z*c]};
 // ---------- losse onderdelen ----------
-// personen: zie mensen.js
-function plant(b,x,z,s=1,y=0){b.cil(x,y,z,.15*s,.32*s,'#e9dccf',0,.2*s,14);for(let i=0;i<9;i++){const a=i*2.4,r=(.2+.05*(i%3))*s,h=(.62+.13*(i%4))*s;b.staaf([x,y+.3*s,z],[x+Math.cos(a)*r,y+h,z+Math.sin(a)*r],.02*s,'#4d8a4a');b.bol(x+Math.cos(a)*r*1.15,y+h,z+Math.sin(a)*r*1.15,.11*s,i%2?'#5d9d55':'#77b062',0,1.5,0,1,8)}}
-function tafel(b,x,z,w,d,r=0,kl='#ead9c4',h=.74){b.op(x,0,z,r,b=>{b.doos(0,h-.05,0,w,.05,d,kl);for(const i of[-1,1])for(const k of[-1,1])b.doos(i*(w/2-.07),0,k*(d/2-.07),.05,h-.05,.05,'#4c4543')})}
-function stoel(b,x,z,r,kl=K.zalm){b.op(x,0,z,r,b=>{b.doos(0,.43,0,.42,.05,.42,kl);b.doos(0,.55,-.2,.4,.36,.04,kl);for(const i of[-1,1]){for(const k of[-1,1])b.doos(i*.17,0,k*.17,.035,.43,.035,'#4b4543');b.doos(i*.17,.45,-.2,.03,.2,.03,'#4b4543')}})}
-function laptop(b,x,y,z,r,c,o={}){let p;b.op(x,y,z,r,b=>{const w=o.w||.46,h=w*.64;b.doos(0,0,w*.36,w,.02,w*.68,'#aab2b6');b.doos(0,.02,w*.28,w*.88,.004,w*.36,'#3a4246');b.doos(0,.02,-.02,w,h,.018,'#2b3235');if(c)p=maak(b,0,.035,-.004,w*.93,h*.9,c,{gloei:.95})});return p}
-function monitor(b,x,y,z,w,c){const h=w*.6;b.doos(x,y,z,w*.3,.02,.2,K.zwart);b.doos(x,y,z-.04,.05,.25,.04,K.zwart);b.doos(x,y+.17,z-.02,w+.05,h+.05,.035,K.zwart);return maak(b,x,y+.195,z+.004,w,h,c,{gloei:.95})}
+// personen: zie mensen.js; planten, bomen en meubels: zie omgeving.js
 function doosje(b,x,y,z,w,h,d,r=0){b.op(x,y,z,r,b=>{b.doos(0,0,0,w,h,d,'#c8a46e');b.doos(0,h,0,w,.004,d*.14,'#e9dcb8');b.doos(0,h*.3,d/2+.003,w*.3,h*.25,.004,'#a37d4d')})}
 function tekst(g,t,x,y,m,kl='#fff',dik=700,lijn='center'){g.fillStyle=kl;g.textAlign=lijn;g.textBaseline='middle';g.font=`${dik} ${m}px "Segoe UI",sans-serif`;g.fillText(t,x,y)}
 
@@ -37,13 +32,12 @@ const NOK=[0,3.7,2]; // de lichtbol in het midden, waar alle lijnen samenkomen
 const GEVEL=['#b5654a','#d9c3a0','#8f6f9e','#c98a5a','#a9b3bd','#9c5b4a'];
 function huis(b,x,z,r,i,w=4.8){b.op(x,0,z,r,b=>{const h=6.1+(i%3)*.35,d=5,t=h+2.1,kl=GEVEL[i%6],dak=['#54404a','#6b4237','#3f4656'][i%3],W=w/2,D=d/2,c=hex(kl),k=hex(dak);b.doos(0,0,0,w,h,d,kl);
   // puntdak met de nok van voor naar achter
-  b.vlak([-W,h,D],[W,h,D],[0,t,D],[0,t,D],c);b.vlak([W,h,-D],[-W,h,-D],[0,t,-D],[0,t,-D],c);b.vlak([W+.2,h-.12,D+.2],[W+.2,h-.12,-D-.2],[0,t+.1,-D-.2],[0,t+.1,D+.2],k);b.vlak([-W-.2,h-.12,-D-.2],[-W-.2,h-.12,D+.2],[0,t+.1,D+.2],[0,t+.1,-D-.2],k);
+  b.vlak([-W,h,D],[W,h,D],[0,t,D],[0,t,D],c,OMG.baksteen);b.vlak([W,h,-D],[-W,h,-D],[0,t,-D],[0,t,-D],c,OMG.baksteen);b.vlak([W+.2,h-.12,D+.2],[W+.2,h-.12,-D-.2],[0,t+.1,-D-.2],[0,t+.1,D+.2],k,OMG.dakpan);b.vlak([-W-.2,h-.12,-D-.2],[-W-.2,h-.12,D+.2],[0,t+.1,D+.2],[0,t+.1,-D-.2],k,OMG.dakpan);
   b.doos(W*.5,h+.7,-.8,.5,1.5,.5,'#7c5a4c');b.doos(-W*.5,0,D+.03,1,2.2,.06,['#3c5a4d','#5a4494','#7a3b2e'][i%3]);
   for(const[X,Y,a,e]of RUIT(w)){b.doos(X,Y-.08,D+.03,a+.2,e+.16,.06,'#f0ebe2');b.doos(X,Y,D+.07,a,e,.03,'#26324a')}})}
 // ramen: midden x, onderkant y, breed, hoog
 const RUIT=w=>[[w*.2,1,1.7,1.3],[-w*.24,4.1,1.1,1.3],[w*.2,4.1,1.1,1.3]];
 function verlicht(b,x,z,r,i,w=4.8){b.op(x,0,z,r,b=>{for(const[X,Y,a,e]of RUIT(w)){b.doos(X,Y,2.59,a,e,.03,i%2?'#ffd98a':'#ffc766',1.5);b.doos(X,Y,2.61,.06,e,.02,'#8a6a45');b.doos(X,Y+e*.5,2.61,a,.06,.02,'#8a6a45')}b.bol(-w*.25,2.5,2.66,.1,'#fff0c0',2.5)})}
-function boom(b,x,z,s=1){b.cil(x,0,z,.16*s,2*s,'#6a4b35',0,.1*s,8);b.bol(x,2.9*s,z,1.15*s,'#4c7a52',0,1.1,0,1,10);b.bol(x+.6*s,2.4*s,z+.2,.75*s,'#5c8c5d',0,1,0,1,10)}
 function lantaarn(b,x,z){b.cil(x,0,z,.07,3.6,K.zwart,0,.045,8);b.bol(x,3.75,z,.2,'#ffe2a3',2.2,1,0,1,10)}
 // de huizen van een plek staan erachter: [x, z, draai]
 const HUIZEN=Object.fromEntries(Object.entries(PLEKKEN).map(([id,p])=>[id,[-1,1].map(s=>[p.x-Math.sin(p.r)*9.7+Math.cos(p.r)*s*2.6,p.z-Math.cos(p.r)*9.7-Math.sin(p.r)*s*2.6,p.r])]));
@@ -198,7 +192,7 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
   D('printer',b=>{b.doos(0,0,0,.5,.22,.36,'#d5d8dc');b.doos(0,.22,-.05,.44,.04,.24,'#8b9499');b.doos(0,.08,.185,.36,.03,.02,K.zwart);b.doos(.04,.06,.24,.26,.004,.14,'#ffffff')})}
  F('a_reparatie','reparatie',b=>{mens(b,1.15,-1.8,0,{...MENS.joop,arm:'voor'});b.op(BAK.opnieuw.x,.3,-1.75,.4,b=>laptop(b,0,0,-.1,0,null,{w:.36}));b.doos(BAK.maken.x,.3,-1.75,.18,.02,.34,K.zwart)});
  // ----- 6. stille kamer: bank, twee stoelen en zacht licht -----
- zone('stil',b=>{b.doos(0,.12,-1.5,2.4,.32,.85,K.diep);b.doos(0,.4,-1.85,2.4,.5,.2,K.diep);for(const s of[-1,1])b.doos(s*1.2,.12,-1.5,.22,.55,.85,'#4a3780');for(const s of[-1,1]){b.op(s*2.1,0,-.1,-s*1.1,b=>{b.doos(0,.12,0,.9,.32,.8,K.lila);b.doos(0,.4,-.33,.9,.5,.18,K.lila)})}b.cil(0,0,-.3,.06,.42,K.houtd);b.cil(0,.42,-.3,.5,.04,K.hout,0,.5,28);b.doos(.2,.46,-.3,.22,.08,.12,'#ffffff');b.doos(.2,.54,-.3,.09,.05,.03,'#f4eef8');mok(b,-.24,.46,-.2,K.lila);b.cil(-2.6,0,-1.8,.18,.03,K.zwart);b.cil(-2.6,.03,-1.8,.02,1.6,K.zwart,0,.02,8);b.cil(-2.6,1.5,-1.8,.26,.3,'#ffe2a3',1.1,.16,18);plant(b,2.9,-1.8,1.5);b.doos(1.5,1.25,-2.21,1.15,.8,.03,K.hout);b.doos(1.5,1.3,-2.19,1.05,.7,.01,'#9cc4d6');b.doos(1.5,1.3,-2.184,1.05,.26,.006,'#5d8f6b');b.cil(1.75,1.72,-2.186,.1,.008,'#ffe2a3',0,.1,8)});V('stil',0,-1.3,3.4,1.9);
+ zone('stil',b=>{zitbank(b,0,-1.5,2.4,.9,K.diep,'#4a3780');for(const s of[-1,1]){b.op(s*2.1,0,-.1,-s*1.1,b=>{zitbank(b,0,0,.9,.84,K.lila,K.lila,1)})}b.cil(0,0,-.3,.06,.42,K.houtd);b.cil(0,.42,-.3,.5,.04,K.hout,0,.5,28);b.doos(.2,.46,-.3,.22,.08,.12,'#ffffff');b.doos(.2,.54,-.3,.09,.05,.03,'#f4eef8');mok(b,-.24,.46,-.2,K.lila);b.cil(-2.6,0,-1.8,.18,.03,K.zwart);b.cil(-2.6,.03,-1.8,.02,1.6,K.zwart,0,.02,8);b.cil(-2.6,1.5,-1.8,.26,.3,'#ffe2a3',1.1,.16,18);plant(b,2.9,-1.8,1.5);b.doos(1.5,1.25,-2.21,1.15,.8,.03,K.hout);b.doos(1.5,1.3,-2.19,1.05,.7,.01,'#9cc4d6');b.doos(1.5,1.3,-2.184,1.05,.26,.006,'#5d8f6b');b.cil(1.75,1.72,-2.186,.1,.008,'#ffe2a3',0,.1,8)});V('stil',0,-1.3,3.4,1.9);
  F('hanna','stil',b=>{mens(b,0,-1.38,0,{...MENS.hanna,zit:1});b.doos(-.02,.46,-.42,.2,.02,.05,K.houtd);b.vlak([-.11,.47,-.42],[.07,.47,-.42],[.07,.7,-.47],[-.11,.7,-.47],hex(K.houtd));b.vlak([-.09,.49,-.415],[.05,.49,-.415],[.05,.68,-.46],[-.09,.68,-.46],hex('#c9d8e2'))});
  F('peter','stil',b=>{mens(b,0,-1.38,0,{...MENS.peter,zit:1});b.doos(-.02,.46,-.42,.09,.012,.18,K.zwart)});
  // hier laten we later geen bewoners zien: alleen een kaars
