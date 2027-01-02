@@ -25,13 +25,7 @@ const SRV=[.35,.85,-1.2],STICK=[1.17,.85,-.82];
 // van plek-maten naar studio-maten
 const W=(id,[x,y,z])=>{const p=PLEKKEN[id],c=Math.cos(p.r),s=Math.sin(p.r);return[p.x+x*c+z*s,y,p.z-x*s+z*c]};
 // ---------- losse onderdelen ----------
-function persoon(b,x,z,r,o={}){const huid=o.huid||'#e2b08c',shirt=o.shirt||K.roest,broek=o.broek||'#2f3d52',haar=o.haar||'#3b2a20',zit=o.zit;b.op(x,o.y||0,z,r,b=>{const y=zit?.46:.84;
- if(zit){for(const s of[-1,1]){b.staaf([s*.1,.52,0],[s*.11,.52,.42],.15,broek);b.staaf([s*.11,.5,.42],[s*.11,.05,.44],.12,broek);b.doos(s*.11,0,.5,.12,.08,.26,'#e8e8e8')}}
- else for(const s of[-1,1]){b.cil(s*.1,.06,0,.075,.8,broek,0,.09,10);b.doos(s*.1,0,.05,.12,.08,.28,'#e8e8e8')}
- b.cil(0,y-.02,0,.17,.5,shirt,0,.215,14);b.bol(0,y+.48,0,.215,shirt,0,.45,0,.5);
- const A=o.arm||'neer';for(const s of[-1,1]){const S=[s*.23,y+.46,0];let E=[s*.28,y+.2,.03],H=[s*.26,y-.04,.1];if(zit||A==='voor'){E=[s*.27,y+.22,.1];H=[s*.15,y+.22,.4]}if(A==='hoog'&&s===1){E=[s*.4,y+.55,.12];H=[s*.36,y+.82,.18]}b.staaf(S,E,.1,shirt);b.staaf(E,H,.075,huid);b.bol(...H,.055,huid,0,1,0,1,8)}
- b.cil(0,y+.54,0,.055,.12,huid,0,.055,10);b.bol(0,y+.79,0,.16,huid,0,1.12);b.bol(0,y+.82,-.018,.178,haar,0,1.12,0,.5);b.bol(0,y+.78,-.05,.165,haar,0,1.1,.3,o.lang?1:.72);
- if(o.lang)b.doos(0,y+.48,-.12,.28,.3,.09,haar);if(o.sjaal)b.cil(0,y+.5,0,.15,.09,o.sjaal,0,.11,14);for(const s of[-1,1])b.bol(s*.056,y+.8,.15,.018,'#1c1c1c',0,1,0,1,6);if(o.bril)for(const s of[-1,1]){const X=s*.062,Y=y+.8;for(const k of[-1,1]){b.doos(X,Y+k*.034-.004,.168,.088,.008,.01,'#4a3a5a');b.doos(X+k*.042,Y-.034,.168,.008,.07,.01,'#4a3a5a')}b.doos(s*.012,Y+.004,.172,.026,.008,.01,'#4a3a5a')}})}
+// personen: zie mensen.js
 function plant(b,x,z,s=1,y=0){b.cil(x,y,z,.15*s,.32*s,'#e9dccf',0,.2*s,14);for(let i=0;i<9;i++){const a=i*2.4,r=(.2+.05*(i%3))*s,h=(.62+.13*(i%4))*s;b.staaf([x,y+.3*s,z],[x+Math.cos(a)*r,y+h,z+Math.sin(a)*r],.02*s,'#4d8a4a');b.bol(x+Math.cos(a)*r*1.15,y+h,z+Math.sin(a)*r*1.15,.11*s,i%2?'#5d9d55':'#77b062',0,1.5,0,1,8)}}
 function tafel(b,x,z,w,d,r=0,kl='#ead9c4',h=.74){b.op(x,0,z,r,b=>{b.doos(0,h-.05,0,w,.05,d,kl);for(const i of[-1,1])for(const k of[-1,1])b.doos(i*(w/2-.07),0,k*(d/2-.07),.05,h-.05,.05,'#4c4543')})}
 function stoel(b,x,z,r,kl=K.zalm){b.op(x,0,z,r,b=>{b.doos(0,.43,0,.42,.05,.42,kl);b.doos(0,.55,-.2,.4,.36,.04,kl);for(const i of[-1,1]){for(const k of[-1,1])b.doos(i*.17,0,k*.17,.035,.43,.035,'#4b4543');b.doos(i*.17,.45,-.2,.03,.2,.03,'#4b4543')}})}
@@ -93,8 +87,8 @@ const brugBeeld=s=>opBeeld('brug',(g,w,h)=>{if(s==='uit')return;const q={laag:['
 // het lichtbord op het portiershuisje
 const scopeBord=(a,b='')=>opBeeld('scope',(g,w,h)=>{let m=88;g.font=`800 ${m}px "Segoe UI",sans-serif`;while(g.measureText(a).width>w-50)g.font=`800 ${--m}px "Segoe UI",sans-serif`;tekst(g,a,w/2,h*(b?.36:.52),m,'#ffd166',800);if(b)tekst(g,b,w/2,h*.76,44,'#cfe7ff',700)},'#0b1424');
 
-const MENS={loes:{shirt:'#c9692f',haar:'#7a4a2b',lang:1},toon:{shirt:'#d8c02e',haar:'#8d8780',broek:'#23324a'},buur:{shirt:'#8b9499',haar:'#3b2a20',broek:'#3a3f46'},
- m1:{shirt:'#2f80ed',haar:'#171310',huid:'#9a6540'},m2:{shirt:'#155fa8',haar:'#c79a4f',lang:1},ilse:{shirt:'#7b4fb0',haar:'#2a1c16',huid:'#b98052',lang:1},jelle:{shirt:'#c9502e',haar:'#c79a4f',broek:'#33424f'},m3:{shirt:'#3a4f6b',haar:'#2a1c16',huid:'#b98052',lang:1}};
+const MENS={loes:{v:1,shirt:'#c9692f',haar:'#7a4a2b',lang:1,oog:'#4d6b3c',broek:'#26344c'},toon:{shirt:'#3a4250',vest:'#e8d62a',haar:'#8d8780',broek:'#23324a',baard:1,oog:'#3f6a8c',schoen:'#3a2c20'},buur:{shirt:'#6f7a84',rits:1,haar:'#3b2a20',broek:'#3a3f46'},
+ m1:{shirt:'#2f6fd0',kort:1,haar:'#171310',huid:'#8d583a',broek:'#2b323c',los:-1},m2:{v:1,shirt:'#155fa8',haar:'#b98a45',lang:1},ilse:{v:1,shirt:'#7b4fb0',haar:'#2a1c16',huid:'#b57a50',lang:1,broek:'#23262e',los:-1},jelle:{shirt:'#b9492a',rits:1,haar:'#a87c3c',broek:'#33424f',oog:'#3f6a8c',schoen:'#3a2c20'},m3:{v:1,shirt:'#3a4f6b',haar:'#2a1c16',huid:'#b57a50',lang:1}};
 // ---------- terrein van de portier (in plek-maten) ----------
 const VAK=i=>[(i-2)*2.9,-16.2];     // parkeerplek 100 + i
 const POORT={2:[0,-3],1:[8.7,-8.5]}; // 2 = eigen terrein, 1 = netwerk van buiten
@@ -146,7 +140,7 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
   const stick=(b,X,Y,Z,kl)=>{b.doos(X,Y,Z,.07,.028,.15,kl);b.doos(X,Y+.005,Z-.1,.045,.016,.06,'#d5dadf')},[sx,sy,sz]=STICK;
   F('stick_blauw','server',b=>stick(b,sx-.19,sy+.006,sz,'#2f80ed'),true);F('stick_grijs','server',b=>stick(b,sx+.19,sy+.006,sz,'#7d868e'),true);
   F('stick_in','server',b=>{b.doos(x+.37,y+.103,z+.43,.06,.028,.14,'#2f80ed');b.bol(x+.37,y+.125,z+.49,.01,'#9fd0ff',2.5,1,0,1,6)});
-  F('loes','server',b=>persoon(b,-.55,-.35,.25,{...MENS.loes,arm:'voor'}))}
+  F('loes','server',b=>mens(b,-.55,-.35,.25,{...MENS.loes,arm:'voor'}))}
  V('server',.95,-1.1,4.4,1.8);
 
  // ----- 2. terrein met de portier -----
@@ -170,7 +164,7 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
    b.doos(6.3,0,-15,.1,2.3,.1,'#8b98a5');b.doos(8.2,0,-5.6,.1,2.1,.1,'#8b98a5');b.doos(7.6,2.1,-5.6,2.3,.66,.06,'#5d6873');pl.p1=maak(b,7.6,2.13,-5.56,2.2,.6,bordje('POORT 1',{w:440,h:120,bg:'#5d6873'}),{gloei:.5})});
   const sb=new Bouw();for(let i=0;i<7;i++)sb.doos(.3+i*.53,-.06,0,.53,.12,.07,i%2?'#ffffff':'#d6322a',.35);const sm=maakMesh(sb);fig.boom2={mesh:sm,zicht:true,x:0,z:0};fig.boom1={mesh:sm,zicht:true,x:0,z:0,m:keer(M.T(...W('terrein',[POORT[1][0],1.05,POORT[1][1]-1.9])),M.RY(p.r-Math.PI/2))};
   F('verf','terrein',b=>{for(let i=0;i<5;i++)streep(b,VAK(i)[0],-16.2,2.5,6.3,'#1f5f9e',.35)});
-  F('toon','terrein',b=>persoon(b,-1.65,-.7,-.3,{...MENS.toon}),true);F('toon2','terrein',b=>persoon(b,-1.5,-2.2,-.1,{...MENS.toon,arm:'hoog'}));F('buur','terrein',b=>persoon(b,10,-6.3,-.9,MENS.buur),true)}
+  F('toon','terrein',b=>mens(b,-1.65,-.7,-.3,{...MENS.toon}),true);F('toon2','terrein',b=>mens(b,-1.5,-2.2,-.1,{...MENS.toon,arm:'hoog'}));F('buur','terrein',b=>mens(b,10,-6.3,-.9,MENS.buur),true)}
  // trucks: één vorm per kleur, met de lampen uit en aan
  const TM=[0,1].map(aan=>TRUCKKL.map(k=>{const q=new Bouw();truck(q,k,aan);return maakMesh(q)}));
  const auto=(n,i,x,z,r,zicht)=>{fig[n]={mesh:TM[0][i],uit:TM[0][i],aan:TM[1][i],x,y:0,z,r,zicht,v:vlek(x,z,3.4,6.8)}};
@@ -185,14 +179,14 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
  numTex=Array.from({length:9},(_,n)=>maakTex(bordje(String(n),{w:96,h:96,bg:'#f6efdd',kl:K.donker})));
  for(const d of[0,1])for(let i=0;i<6;i++){const[x,y,z]=DOOS(d,i);F(`k${d}${i}`,'perron',b=>doosje(b,x,y,z,.45,.37,.5));zone('perron',b=>{pl[`k${d}${i}`]=maak(b,x,y+.09,z+.258,.2,.2,bordje('0',{w:8,h:8}),{gloei:.35,uit:true})})}
  F('stuk','perron',b=>{b.bol(SCHIJFX[1]+.68,1.9,-1.5,.07,'#ff3a2a',3);b.cil(SCHIJFX[1]+.68,1.79,-1.5,.06,.06,K.zwart,0,.06,10)});
- F('bas','perron',b=>persoon(b,2.55,-.75,-.45,{...MENS.m1,arm:'voor'}),true);
+ F('bas','perron',b=>mens(b,2.55,-.75,-.45,{...MENS.m1,arm:'voor'}),true);
 
  // ----- 4. kantoor: beeldscherm, laptop met sticker en een printer -----
  zone('kantoor',b=>{tafel(b,-.7,-1.1,3,1,0,'#d8c5a8');pl.kantoor=monitor(b,-1.3,.74,-1.25,1.05,canvas(600,360));b.doos(-1.3,.74,-.8,.5,.02,.17,'#e9ecee');stoel(b,-1.3,-.2,Math.PI,K.blauw);
   b.doos(LAPTOP[0],LAPTOP[1],LAPTOP[2],.5,.035,.36,'#3b444d');b.doos(2.45,0,-1.8,1.3,.8,.65,'#b4bfca');for(const k of[-.33,.33])b.doos(2.45+k,.08,-1.47,.6,.64,.02,'#8fa0b3');b.doos(2.45,.8,-1.8,.7,.36,.5,'#e9eef3');b.doos(2.45,.95,-1.54,.5,.04,.02,K.zwart);b.doos(2.45,1.16,-1.8,.5,.03,.36,'#55626f');plant(b,-2.95,-1.7,1.2)});
  {const[x,y,z]=LAPTOP,c=canvas(480,300),g=c.getContext('2d');g.fillStyle='#f6f8fb';g.fillRect(0,0,480,300);g.fillStyle=K.blauw;g.fillRect(0,0,480,62);tekst(g,'EIGENDOM VAN S&R TRUCKS',240,32,30);tekst(g,'SRT-LT-042',240,132,72,K.donker,800);tekst(g,'Serienummer 7KQ2M81',240,225,37,K.donker,600);
   pl.sticker=maakPlaat([[-.16,.1],[.16,.1],[.16,-.1],[-.16,-.1]].map(([a,k])=>W('kantoor',[x+a,y+.038,z+k])),{tex:maakTex(c),cv:c,gloei:.35})}
- F('ilse','kantoor',b=>persoon(b,1.25,-.75,-.2,{...MENS.ilse,arm:'voor'}),true);
+ F('ilse','kantoor',b=>mens(b,1.25,-.75,-.2,{...MENS.ilse,arm:'voor'}),true);
 
  // ----- 5. servicedesk: telefoon, meldingenbord en de switch van het kantoor -----
  zone('desk',b=>{for(const[x,n]of[[-1.05,'desk1'],[1.5,'desk2']]){tafel(b,x,-1,1.9,.9,0,'#d8c5a8');pl[n]=monitor(b,x,.74,-1.15,.85,canvas(600,360));b.doos(x,.74,-.75,.44,.02,.15,'#e9ecee');stoel(b,x,-.2,Math.PI,K.blauw)}
@@ -203,7 +197,7 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
   F('sw_in','desk',b=>{stek(b,c-.51,e+.02);for(let i=0;i<8;i++)b.doos(a-.38+i*.108,c+.14,e+.083,.05,.022,.01,i%3?'#3fe07f':'#ffb52e',2.6)},true);F('sw_uit','desk',b=>stek(b,c-.78,e+.1));
   F('label','desk',b=>{b.doos(a-.2,c-.52,e-.03,.46,.14,.015,K.geel);b.doos(a-.2,c-.47,e-.014,.36,.012,.004,K.donker);b.doos(a-.2,c-.43,e-.014,.36,.012,.004,K.donker)})}
  F('bel','desk',b=>{b.bol(BEL[0]+.09,BEL[1]+.07,BEL[2]-.07,.028,'#ff4a3a',3);b.vlak([BEL[0]-.25,BEL[1]+.006,BEL[2]+.25],[BEL[0]+.25,BEL[1]+.006,BEL[2]+.25],[BEL[0]+.25,BEL[1]+.006,BEL[2]-.25],[BEL[0]-.25,BEL[1]+.006,BEL[2]-.25],hex('#a33a2c'),.6)});
- F('ploeg','desk',b=>persoon(b,1.5,-.25,Math.PI,{...MENS.m2,zit:1}),true);
+ F('ploeg','desk',b=>mens(b,1.5,-.25,Math.PI,{...MENS.m2,zit:1}),true);
 
  // ----- 6. werkplaatsbrug: een laptop op de brug, met adapter, haspel en bouwlamp -----
  zone('brug',b=>{for(const s of[-1,1]){b.cil(s*1.35,0,-1,.16,.85,'#55626f',0,.16,14);b.doos(s*.75,.85,-1,.5,.12,1.5,K.oranje)}b.doos(0,.97,-1,1.9,.05,1,'#39434d');pl.brug=laptop(b,0,1.02,-1.2,0,canvas(600,380),{w:.75});
@@ -218,7 +212,7 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
   F('ad2','brug',b=>{b.doos(p-.3,q,s+.02,.2,.06,.11,'#55626f');b.bol(p-.24,q+.065,s+.02,.016,'#55606a',0,1,0,1,8)});
   F('lampdraad','brug',b=>draad(b,[[l,.8,m],[l,.04,m+.15],[x-.3,.04,z+.35],[x-.05,.3,z+.2]]));
   F('defect','brug',b=>{b.doos(x,.62,z+.03,.5,.2,.02,'#d6322a')});zone('brug',b=>{pl.defect=maak(b,x,.63,z+.055,.48,.18,bordje('DEFECT',{w:300,h:112,bg:'#d6322a'}),{gloei:.5,uit:true})})}
- F('jelle','brug',b=>persoon(b,2.05,-.55,-.4,{...MENS.jelle}),true);
+ F('jelle','brug',b=>mens(b,2.05,-.55,-.4,{...MENS.jelle}),true);
 
  fig.buiten={mesh:maakMesh(m),x:0,y:0,z:0,r:0,zicht:true};
  const S=DEC.plein={mesh:maakMesh(b),midden:[6,0,-2],straal:33,platen:pl,vlekken:vl,fig,zones:Array(28).fill(0),mist:.0042,dag:0,robots:[]};for(const f of Object.values(fig))if(f.v)vl.push(f.v);

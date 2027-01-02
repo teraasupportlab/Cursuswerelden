@@ -6,9 +6,9 @@ const isOpen=()=>VOLG.every(k=>st.klaar[k]),druk=()=>isOpen()&&!feest;
 const MENSEN=[];
 
 const UITERLIJK={
- sigrid:{shirt:'#2b1a14',haar:'#c9803f',lang:1,sjaal:K.oranje},noor:{shirt:'#2f7f7b',haar:'#1d1512',huid:'#a86f47',lang:1},milan:{shirt:'#f2c14e',haar:'#6b4a2f',bril:1},
- adviseur:{shirt:'#5b4b8a',haar:'#2a1c16',huid:'#8a5a3a',broek:'#23282b'},klant:{shirt:'#d6457a',haar:'#bdb6ac',bril:1,lang:1},monteur:{shirt:'#3fa66b',haar:'#171310',huid:'#b98052'},tester:{shirt:'#3a7fd0',haar:'#c79a4f'},
- k1:{shirt:'#d6457a',haar:'#4a2c1a',lang:1,broek:'#3a3f55',tas:K.oranje},k2:{shirt:'#3a3f55',haar:'#c79a4f',broek:'#7d5a3c'},k3:{shirt:'#ffffff',haar:'#171310',huid:'#8a5a3a',lang:1,broek:'#5b4b8a',tas:'#ffffff'},k4:{shirt:'#8fa9b5',haar:'#bdb6ac',bril:1,broek:'#2b2f33'},k5:{shirt:'#f8cbaf',haar:'#b8480f',lang:1,broek:'#2f3d52',tas:'#f2c14e'}};
+ sigrid:{v:1,pas:0,shirt:'#3a241c',haar:'#c9803f',lang:1,sjaal:K.oranje},noor:{v:1,shirt:'#2f7f7b',haar:'#1d1512',huid:'#a86f47',lang:1},milan:{shirt:'#f2c14e',haar:'#6b4a2f',bril:1},
+ adviseur:{shirt:'#5b4b8a',haar:'#2a1c16',huid:'#8a5a3a',broek:'#23282b'},klant:{v:1,shirt:'#d6457a',haar:'#bdb6ac',bril:1,lang:1},monteur:{kort:1,shirt:'#3fa66b',haar:'#171310',huid:'#b98052'},tester:{rits:1,shirt:'#3a7fd0',haar:'#c79a4f'},
+ k1:{v:1,pas:0,shirt:'#d6457a',haar:'#4a2c1a',lang:1,broek:'#3a3f55',tas:K.oranje},k2:{rits:1,pas:0,shirt:'#3a3f55',haar:'#c79a4f',broek:'#7d5a3c'},k3:{v:1,pas:0,shirt:'#ffffff',haar:'#171310',huid:'#8a5a3a',lang:1,broek:'#5b4b8a',tas:'#ffffff'},k4:{pas:0,shirt:'#8fa9b5',haar:'#bdb6ac',bril:1,broek:'#2b2f33'},k5:{v:1,pas:0,shirt:'#f8cbaf',haar:'#b8480f',lang:1,broek:'#2f3d52',tas:'#f2c14e'}};
 // klanten: rondje langs plekken. [plek, x, z, wachttijd, kijkt naar x, z] in plek-maten; zonder plek zijn het studio-maten
 const deur=x=>[[null,x,11.6],[null,x,15.4,4],[null,x,11.6]];
 const ROUTES={
@@ -21,15 +21,11 @@ const ROUTES={
 const WERKERS={sigrid:['ontvangst',0,-1.4,0,'praat'],noor:['oplevering',-1.75,-.37,Math.PI,'typ'],milan:['oplevering',1,-.37,Math.PI,'typ'],
  klant:['advies',0,-1.5,0,'luister'],adviseur:['advies',1.3,-.75,-2.05,'praat'],monteur:['werkbank',.95,-1.5,0,'sleutel'],tester:['installatie',1.85,-.24,Math.PI,'typ']};
 
+// het lichaam komt uit mensen.js, als losse delen; die worden pas gebouwd als de studio (bijna) open is
 function bouwMens(naam,o,zit,armVoor){
- const huid=o.huid||'#e2b08c',haar=o.haar,broek=o.broek||'#2f3d52',y=zit?.46:.84,deel=(n,f)=>{const b=new Bouw();f(b);return DEC.plein.fig[`mens_${naam}_${n}`]={mesh:maakMesh(b),x:0,y:0,z:0,zicht:false,m:M.I()}};
- const d={romp:deel('romp',b=>{b.cil(0,y-.02,0,.17,.5,o.shirt,0,.215,14);b.bol(0,y+.48,0,.215,o.shirt,0,.45,0,.5);b.cil(0,y+.54,0,.055,.12,huid,0,.055,10);if(o.sjaal)b.cil(0,y+.5,0,.15,.09,o.sjaal,0,.11,14);
-   if(zit)for(const s of[-1,1]){b.staaf([s*.1,.52,0],[s*.11,.52,.42],.15,broek);b.staaf([s*.11,.5,.42],[s*.11,.05,.44],.12,broek);b.doos(s*.11,0,.5,.12,.08,.26,'#e8e8e8')}}),
-  hoofd:deel('hoofd',b=>{b.bol(0,.19,0,.16,huid,0,1.12);b.bol(0,.22,-.018,.178,haar,0,1.12,0,.5);b.bol(0,.18,-.05,.165,haar,0,1.1,.3,o.lang?1:.72);if(o.lang)b.doos(0,-.12,-.12,.28,.3,.09,haar);for(const s of[-1,1]){b.bol(s*.056,.2,.15,.018,'#1c1c1c',0,1,0,1,6);if(o.bril)b.doos(s*.06,.175,.163,.085,.05,.012,'#222222')}})};
- for(const s of[-1,1]){const E=armVoor?[s*.04,-.24,.1]:[s*.05,-.26,.03],H=armVoor?[-s*.08,-.24,.4]:[s*.03,-.5,.1];
-  d['arm'+s]=deel('arm'+s,b=>{b.staaf([0,0,0],E,.1,o.shirt);b.staaf(E,H,.075,huid);b.bol(...H,.055,huid,0,1,0,1,8);if(o.tas&&s===1){b.staaf([H[0]-.08,H[1]-.2,H[2]],[H[0],H[1],H[2]],.014,K.donker);b.staaf([H[0]+.08,H[1]-.2,H[2]],[H[0],H[1],H[2]],.014,K.donker);b.doos(H[0],H[1]-.47,H[2],.1,.28,.25,o.tas);b.doos(H[0]+.052,H[1]-.38,H[2],.004,.08,.16,o.tas==='#ffffff'?K.oranje:'#ffffff')}});
-  if(!zit)d['been'+s]=deel('been'+s,b=>{b.cil(0,-.78,0,.075,.82,broek,0,.09,10);b.doos(0,-.84,.05,.12,.08,.28,'#e8e8e8')})}
- const v=vlek(0,0,.95);v.uit=true;DEC.plein.vlekken.push(v);return{naam,d,y,zit,v,fase:MENSEN.length*1.7}}
+ const u={...o};if(zit)u.zit=1;if(armVoor){u.arm='voor';u.leeg=1}
+ const d={};for(const n of DELEN_MENS)if(!zit||!n.startsWith('been'))d[n]=DEC.plein.fig[`mens_${naam}_${n}`]={mesh:LEEG,x:0,y:0,z:0,zicht:false,eigen:.85,m:M.I(),mid:[0,1,0]};
+ const v=vlek(0,0,.95);v.uit=true;DEC.plein.vlekken.push(v);return{naam,d,u,s:scharnier(u),zit,v,fase:MENSEN.length*1.7}}
 
 function bouwLeven(){
  for(const[n,[id,x,z,r,doet]]of Object.entries(WERKERS)){const m=bouwMens(n,UITERLIJK[n],doet==='typ'||doet==='luister',true),p=W(id,[x,0,z]);MENSEN.push(Object.assign(m,{x:p[0],z:p[2],r:PLEKKEN[id].r+r,doet}))}
@@ -45,7 +41,7 @@ function wijk(m){const S=zij(m);let w=0;const o=[[kijk.oog[0],kijk.oog[2],1.9],.
  return clamp(w,-1.9,1.9)}
 
 function leven(dt){
- const aan=druk();if(!MENSEN.length)return;if(aan!==leven.aan){leven.aan=aan;for(const m of MENSEN){m.v.uit=!aan;for(const f of Object.values(m.d))f.zicht=aan}}if(!aan){for(const s of[-1,1])DEC.plein.fig['deur'+s].x=0;leven.deur=0;return}
+ const aan=druk();if(!MENSEN.length)return;if(!MENSEN[0].w&&VOLG.filter(k=>st.klaar[k]).length>=VOLG.length-1)for(const m of MENSEN)m.w=figuurVan('delen',m.u);if(aan!==leven.aan){leven.aan=aan;for(const m of MENSEN){m.v.uit=!aan;for(const f of Object.values(m.d))f.zicht=aan}}if(!aan){for(const s of[-1,1])DEC.plein.fig['deur'+s].x=0;leven.deur=0;return}
  // de schuifdeur gaat open voor wie eraan komt
  const f=DEC.plein.fig,open=!rustig&&MENSEN.some(m=>m.route&&m.z>11.9&&m.z<14.9);leven.deur=clamp((leven.deur||0)+(open?dt:-dt)*1.6);for(const s of[-1,1])f['deur'+s].x=-s*1.25*ease(leven.deur);
  const zacht=k=>1-Math.exp(-dt*k),T=rustig?0:tijd;
@@ -67,6 +63,7 @@ function leven(dt){
   }else if(m.doet==='sleutel'){a1=-.1+Math.sin(t*2.3)*.16;a2=-.1+Math.sin(t*1.7+1)*.2;hoofdX=.32;hoofdY=Math.sin(t*.8)*.25
   }else if(m.doet==='praat'){a1=-.15+Math.sin(t*2.1)*.22;a2=Math.max(0,Math.sin(t*.9))*Math.sin(t*3)*-.2;hoofdX=Math.sin(t*2.6)*.05;hoofdY=Math.sin(t*.55)*.4;if(m.naam==='adviseur')hoofdY*=.3
   }else{a1=-.12;a2=-.12;hoofdX=Math.max(0,Math.sin(t*.8))*Math.sin(t*5)*.09;hoofdY=.35+Math.sin(t*.4)*.12}
-  const B=keer(M.T(x,hup,z),M.RY(m.r)),L=(px,py,h)=>keer(B,M.T(px,py,0),M.RX(h));
-  m.d.romp.m=B;m.d.hoofd.m=keer(B,M.T(0,m.y+.6,0),M.RY(hoofdY),M.RX(hoofdX));m.d['arm-1'].m=L(-.23,m.y+.46,a2);m.d.arm1.m=L(.23,m.y+.46,a1);if(!m.zit){m.d['been-1'].m=L(-.1,.84,zwaai);m.d.been1.m=L(.1,.84,-zwaai)}
+  const B=keer(M.T(x,hup,z),M.RY(m.r)),S=m.s,om=(p,...d)=>keer(B,M.T(...p),...d,M.T(-p[0],-p[1],-p[2])),li=p=>[-p[0],p[1],p[2]],k=m.w&&kiesBeeld(m.w,Math.hypot(x-kijk.oog[0],z-kijk.oog[2]));
+  for(const[n,f]of Object.entries(m.d)){f.mesh=k?.[n]||LEEG;f.mid=[x,1,z]}
+  m.d.romp.m=B;m.d.hoofd.m=om(S.hoofd,M.RY(hoofdY),M.RX(hoofdX));m.d['arm-1'].m=om(li(S.arm),M.RX(a2));m.d.arm1.m=om(S.arm,M.RX(a1));if(!m.zit){m.d['been-1'].m=om(li(S.been),M.RX(zwaai));m.d.been1.m=om(S.been,M.RX(-zwaai))}
   zetPlaat(m.v,[[x-.5,.028,z+.4],[x+.5,.028,z+.4],[x+.5,.028,z-.4],[x-.5,.028,z-.4]])}}

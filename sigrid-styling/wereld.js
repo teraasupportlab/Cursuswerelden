@@ -23,13 +23,7 @@ for(const p of Object.values(PLEKKEN)){p.bh=4.15;p.sx=p.x+Math.sin(p.r)*4.7;p.sz
 const W=(id,[x,y,z])=>{const p=PLEKKEN[id],c=Math.cos(p.r),s=Math.sin(p.r);return[p.x+x*c+z*s,y,p.z-x*s+z*c]};
 
 // ---------- losse onderdelen ----------
-function persoon(b,x,z,r,o={}){const huid=o.huid||'#e2b08c',shirt=o.shirt||K.roest,broek=o.broek||'#2f3d52',haar=o.haar||'#3b2a20',zit=o.zit;b.op(x,o.y||0,z,r,b=>{const y=zit?.46:.84;
- if(zit){for(const s of[-1,1]){b.staaf([s*.1,.52,0],[s*.11,.52,.42],.15,broek);b.staaf([s*.11,.5,.42],[s*.11,.05,.44],.12,broek);b.doos(s*.11,0,.5,.12,.08,.26,'#e8e8e8')}}
- else for(const s of[-1,1]){b.cil(s*.1,.06,0,.075,.8,broek,0,.09,10);b.doos(s*.1,0,.05,.12,.08,.28,'#e8e8e8')}
- b.cil(0,y-.02,0,.17,.5,shirt,0,.215,14);b.bol(0,y+.48,0,.215,shirt,0,.45,0,.5);
- const A=o.arm||'neer';for(const s of[-1,1]){const S=[s*.23,y+.46,0];let E=[s*.28,y+.2,.03],H=[s*.26,y-.04,.1];if(zit||A==='voor'){E=[s*.27,y+.22,.1];H=[s*.15,y+.22,.4]}if(A==='hoog'&&s===1){E=[s*.4,y+.55,.12];H=[s*.36,y+.82,.18]}b.staaf(S,E,.1,shirt);b.staaf(E,H,.075,huid);b.bol(...H,.055,huid,0,1,0,1,8)}
- b.cil(0,y+.54,0,.055,.12,huid,0,.055,10);b.bol(0,y+.79,0,.16,huid,0,1.12);b.bol(0,y+.82,-.018,.178,haar,0,1.12,0,.5);b.bol(0,y+.78,-.05,.165,haar,0,1.1,.3,o.lang?1:.72);
- if(o.lang)b.doos(0,y+.48,-.12,.28,.3,.09,haar);if(o.sjaal)b.cil(0,y+.5,0,.15,.09,o.sjaal,0,.11,14);for(const s of[-1,1])b.bol(s*.056,y+.8,.15,.018,'#1c1c1c',0,1,0,1,6);if(o.bril)for(const s of[-1,1])b.doos(s*.06,y+.775,.163,.085,.05,.012,'#222222')})}
+// personen: zie mensen.js
 function plant(b,x,z,s=1,y=0){b.cil(x,y,z,.15*s,.32*s,'#e9dccf',0,.2*s,14);for(let i=0;i<9;i++){const a=i*2.4,r=(.2+.05*(i%3))*s,h=(.62+.13*(i%4))*s;b.staaf([x,y+.3*s,z],[x+Math.cos(a)*r,y+h,z+Math.sin(a)*r],.02*s,'#4d8a4a');b.bol(x+Math.cos(a)*r*1.15,y+h,z+Math.sin(a)*r*1.15,.11*s,i%2?'#5d9d55':'#77b062',0,1.5,0,1,8)}}
 function tafel(b,x,z,w,d,r=0,kl='#ead9c4',h=.74){b.op(x,0,z,r,b=>{b.doos(0,h-.05,0,w,.05,d,kl);for(const i of[-1,1])for(const k of[-1,1])b.doos(i*(w/2-.07),0,k*(d/2-.07),.05,h-.05,.05,'#4c4543')})}
 function stoel(b,x,z,r,kl=K.zalm){b.op(x,0,z,r,b=>{b.doos(0,.43,0,.42,.05,.42,kl);b.doos(0,.55,-.2,.4,.36,.04,kl);for(const i of[-1,1]){for(const k of[-1,1])b.doos(i*.17,0,k*.17,.035,.43,.035,'#4b4543');b.doos(i*.17,.45,-.2,.03,.2,.03,'#4b4543')}})}
@@ -99,9 +93,9 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
  zone('ontvangst',b=>{b.doos(0,0,-.7,2.8,1,.6,K.creme);b.doos(0,1,-.7,3,.06,.75,K.hout);b.doos(0,.2,-.39,2.5,.08,.02,K.oranje,.4);b.doos(.75,1.06,-.65,.3,.012,.4,'#ffffff');b.doos(.75,1.073,-.65,.24,.002,.3,'#e9dfd4');b.staaf([.95,1.075,-.75],[1.08,1.075,-.5],.018,K.blauw)});
  F('a_ontvangst','ontvangst',b=>{rek(b,-2.7,-1.75,0);plant(b,3.2,-1.8,1.5);b.cil(-1,1.06,-.7,.07,.2,'#ffffff');for(let i=0;i<7;i++){const a=i*2.4,r=.05+.03*(i%3);b.staaf([-1,1.24,-.7],[-1+Math.cos(a)*r*2,1.5+.04*(i%3),-.7+Math.sin(a)*r*2],.01,'#4d8a4a');b.bol(-1+Math.cos(a)*r*2,1.52+.04*(i%3),-.7+Math.sin(a)*r*2,.05,STOF[i%4],0,1,0,1,8)}});
  F('v_ontvangst','ontvangst',b=>{doosje(b,-2.9,0,-1.6,.8,.6,.6,.2);doosje(b,-2.85,.6,-1.6,.5,.4,.45,-.1);doosje(b,3.1,0,-1.7,.7,.5,.6,-.3)},true);
- F('sigrid','ontvangst',b=>persoon(b,0,-1.35,0,{shirt:'#2b1a14',haar:'#c9803f',lang:1,sjaal:K.oranje,arm:'voor'}),true);
- F('noor','ontvangst',b=>persoon(b,-1.95,-.75,.35,{shirt:'#2f7f7b',haar:'#1d1512',huid:'#a86f47',lang:1}),true);
- F('milan','ontvangst',b=>persoon(b,1.95,-.85,-.3,{shirt:'#f2c14e',haar:'#6b4a2f',bril:1}),true);
+ F('sigrid','ontvangst',b=>mens(b,0,-1.35,0,{v:1,pas:0,shirt:'#3a241c',haar:'#c9803f',lang:1,sjaal:K.oranje,arm:'voor'}),true);
+ F('noor','ontvangst',b=>mens(b,-1.95,-.75,.35,{v:1,shirt:'#2f7f7b',haar:'#1d1512',huid:'#a86f47',lang:1}),true);
+ F('milan','ontvangst',b=>mens(b,1.95,-.85,-.3,{shirt:'#f2c14e',haar:'#6b4a2f',bril:1}),true);
  V('ontvangst',0,-.8,3.6,2.4);
 
  // ----- 2. stroomhoek -----
@@ -131,7 +125,7 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
  zone('advies',b=>{b.cil(0,0,-.5,.35,.05,K.zwart);b.cil(0,.05,-.5,.06,.68,K.zwart);b.cil(0,.72,-.5,.95,.05,K.hout,0,.95,36);stoel(b,0,-1.55,0);laptop(b,-.35,.77,-.35,2.7,null,{w:.4});b.doos(.4,.77,-.35,.22,.012,.3,'#ffffff');
   b.doos(-2.5,0,-1.85,1.9,.8,.5,K.creme);b.doos(-2.5,.8,-1.85,2,.05,.55,K.hout);for(const x of[-2.97,-2.03])b.doos(x,.1,-1.59,.85,.6,.02,'#e6d3bf');
   const c=canvas(420,300),g=c.getContext('2d');g.fillStyle=K.donker;g.fillRect(0,0,420,300);['1  Vraag','2  Kies','3  Leg uit'].forEach((t,i)=>tekst(g,t,50,66+i*84,56,['#ff996e','#ffd98a','#f8cbaf'][i],800,'left'));b.doos(2.4,1.05,-2.22,1.86,1.36,.03,K.hout);pl.adv=maak(b,2.4,1.1,-2.195,1.76,1.26,c)});
- [['sem',{shirt:'#3a3f55',haar:'#c79a4f'}],['karin',{shirt:'#d6457a',haar:'#bdb6ac',bril:1,lang:1}],['bilal',{shirt:'#3fa66b',haar:'#171310',huid:'#b98052'}]].forEach(([n,o],i)=>{F(n,'advies',b=>persoon(b,0,-1.5,0,{...o,zit:1}));F('pc_'+n,'advies',b=>{const x=-3.1+i*.6;b.doos(x,.85,-1.85,.24,.52,.44,['#22262a','#8fa9b5','#3a3f44'][i]);b.doos(x,.95,-1.625,.16,.3,.01,['#ff5900','#ffffff','#3fa66b'][i],i===1?0:1.2);b.bol(x+.07,1.32,-1.62,.012,'#7dffa8',3,1,0,1,8)})});
+ [['sem',{shirt:'#3a3f55',haar:'#a87c3c',rits:1}],['karin',{v:1,shirt:'#d6457a',haar:'#bdb6ac',bril:1,lang:1}],['bilal',{shirt:'#3fa66b',haar:'#171310',huid:'#b98052'}]].forEach(([n,o],i)=>{F(n,'advies',b=>mens(b,0,-1.5,0,{...o,zit:1}));F('pc_'+n,'advies',b=>{const x=-3.1+i*.6;b.doos(x,.85,-1.85,.24,.52,.44,['#22262a','#8fa9b5','#3a3f44'][i]);b.doos(x,.95,-1.625,.16,.3,.01,['#ff5900','#ffffff','#3fa66b'][i],i===1?0:1.2);b.bol(x+.07,1.32,-1.62,.012,'#7dffa8',3,1,0,1,8)})});
  F('a_advies','advies',b=>{paspop(b,3.2,-.9,-.5,'#d6457a',1);paspop(b,-3.3,-.5,.5,'#5b4b8a');plant(b,3.4,-1.8,1.2)});F('v_advies','advies',b=>{doosje(b,3.1,0,-1.2,.8,.5,.6,.4);doosje(b,3.05,.5,-1.2,.4,.35,.4,.1)},true);V('advies',0,-.6,2.6,2.6);V('advies',-2.5,-1.7,2.6,1.2);
 
  // ----- 4. werkbank -----
@@ -166,8 +160,8 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
  F('tablet','oplevering',b=>{b.doos(3,1.01,-.585,.4,.29,.02,K.zwart)});
  F('v_oplevering','oplevering',b=>{doosje(b,-2.2,0,-1.2,1.1,.8,.8,.1);doosje(b,-1.2,0,-1.3,.7,.6,.6,-.2);doosje(b,-2.1,.8,-1.2,.6,.45,.5,.3);doosje(b,1.2,0,-1.3,1.2,.7,.8,-.1);doosje(b,1.4,.7,-1.3,.6,.4,.5,.2)},true);
  F('a_oplevering','oplevering',b=>{plant(b,-3.3,-1.6,1.5);paspop(b,3.35,-1.6,-.2,K.oranje,1)});
- F('zwaai','oplevering',b=>{persoon(b,-1.1,-1.8,.1,{shirt:'#2f7f7b',haar:'#1d1512',huid:'#a86f47',lang:1,arm:'hoog'});persoon(b,.15,-1.8,0,{shirt:'#f2c14e',haar:'#6b4a2f',bril:1,arm:'hoog'})});
- F('sigrid2','oplevering',b=>persoon(b,2.1,-.6,-.15,{shirt:'#2b1a14',haar:'#c9803f',lang:1,sjaal:K.oranje,arm:'voor'}));V('oplevering',-1.75,-1.1,2.6,1.7);V('oplevering',1,-1.1,2.6,1.7);
+ F('zwaai','oplevering',b=>{mens(b,-1.1,-1.8,.1,{v:1,shirt:'#2f7f7b',haar:'#1d1512',huid:'#a86f47',lang:1,arm:'hoog'});mens(b,.15,-1.8,0,{shirt:'#f2c14e',haar:'#6b4a2f',bril:1,arm:'hoog'})});
+ F('sigrid2','oplevering',b=>mens(b,2.1,-.6,-.15,{v:1,pas:0,shirt:'#3a241c',haar:'#c9803f',lang:1,sjaal:K.oranje,arm:'voor'}));V('oplevering',-1.75,-1.1,2.6,1.7);V('oplevering',1,-1.1,2.6,1.7);
  // wat losse aankleding langs de rand
  for(const[x,z]of[[-16.8,11],[16.8,11],[-6.2,12.6],[6.2,12.6]]){plant(b,x,z,1.7);vl.push(vlek(x,z,1.4))}for(const s of[-1,1])b.op(s*11.5,0,11.4,Math.PI,b=>{b.doos(0,.12,0,2.5,.32,.9,K.roest);b.doos(0,.4,-.36,2.5,.5,.22,K.roest);for(const k of[-1.2,1.2])b.doos(k,.12,0,.24,.56,.9,'#9c3d0c')});
  fig.muren={mesh:maakMesh(m),x:0,y:0,z:0,r:0,zicht:true};

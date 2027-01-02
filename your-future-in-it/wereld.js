@@ -9,13 +9,7 @@ let vlekT=null;
 function vlek(x,z,w,d=w,y=.02){if(!vlekT){const c=canvas(64,64),g=c.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,31);r.addColorStop(0,'rgba(0,0,0,.5)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);vlekT=maakTex(c)}return maakPlaat([[x-w/2,y,z+d/2],[x+w/2,y,z+d/2],[x+w/2,y,z-d/2],[x-w/2,y,z-d/2]],{tex:vlekT,knip:.004})}
 
 // ---------- losse onderdelen ----------
-function persoon(b,x,z,r,o={}){const huid=o.huid||'#e2b08c',shirt=o.shirt||K.teal,broek=o.broek||'#2f3d52',haar=o.haar||'#3b2a20',zit=o.zit;b.op(x,o.y||0,z,r,b=>{const y=zit?.46:.84;
- if(zit){for(const s of[-1,1]){b.staaf([s*.1,.52,0],[s*.11,.52,.42],.15,broek);b.staaf([s*.11,.5,.42],[s*.11,.05,.44],.12,broek);b.doos(s*.11,0,.5,.12,.08,.26,'#e8e8e8')}}
- else for(const s of[-1,1]){b.cil(s*.1,.06,0,.075,.8,broek,0,.09,10);b.doos(s*.1,0,.05,.12,.08,.28,'#e8e8e8')}
- b.cil(0,y-.02,0,.17,.5,shirt,0,.215,14);b.bol(0,y+.48,0,.215,shirt,0,.45,0,.5);
- const A=o.arm||'neer';for(const s of[-1,1]){const S=[s*.23,y+.46,0];let E=[s*.28,y+.2,.03],H=[s*.26,y-.04,.1];if(zit||A==='voor'){E=[s*.27,y+.22,.1];H=[s*.15,y+.22,.4]}if(A==='hoog'&&s===1){E=[s*.4,y+.55,.12];H=[s*.36,y+.82,.18]}b.staaf(S,E,.1,shirt);b.staaf(E,H,.075,huid);b.bol(...H,.055,huid,0,1,0,1,8)}
- b.cil(0,y+.54,0,.055,.12,huid,0,.055,10);b.bol(0,y+.79,0,.16,huid,0,1.12);b.bol(0,y+.82,-.018,.178,haar,0,1.12,0,.5);b.bol(0,y+.78,-.05,.165,haar,0,1.1,.3,o.lang?1:.72);
- if(o.lang)b.doos(0,y+.48,-.12,.28,.3,.09,haar);for(const s of[-1,1])b.bol(s*.056,y+.8,.15,.018,'#1c1c1c',0,1,0,1,6);if(o.bril)for(const s of[-1,1])b.doos(s*.06,y+.775,.163,.085,.05,.012,'#222222')})}
+// personen: zie mensen.js
 function boom(b,x,z,s=1,t=0){const g=['#5f9a55','#74a94f','#4d8a5c','#8bb457'][t%4];b.cil(x,0,z,.16*s,1.5*s,K.houtd,0,.11*s,8);if(t%3===1){for(let i=0;i<3;i++)b.cil(x,(1+i*.95)*s,z,(1.35-i*.33)*s,1.5*s,'#4b8466',0,.01,12)}else{b.bol(x,2.5*s,z,1.2*s,g,0,.95,0,1,12);b.bol(x+.7*s,2.1*s,z+.3*s,.75*s,g,0,.9,0,1,10);b.bol(x-.6*s,2.2*s,z-.35*s,.8*s,g,0,.9,0,1,10)}}
 function bank(b,x,z,r){b.op(x,0,z,r,b=>{for(let i=0;i<3;i++)b.doos(0,.44,-.18+i*.18,1.8,.05,.15,K.hout);for(const y of[.65,.83])b.doos(0,y,-.3,1.8,.13,.04,K.hout);for(const s of[-.7,.7]){b.doos(s,0,0,.07,.44,.46,K.zwart);b.doos(s,.44,-.28,.07,.5,.05,K.zwart)}})}
 function lamp(b,x,z){b.cil(x,0,z,.14,.12,K.zwart);b.cil(x,.1,z,.05,3.3,K.zwart,0,.035,8);b.cil(x,3.35,z,.1,.4,'#ffe2a8',1.6,.17,12);b.cil(x,3.75,z,.24,.1,K.zwart,0,.04,12)}
@@ -108,8 +102,8 @@ function bouwLokaal(){const b=new Bouw(),pl={},vl=[];kamerSchil(b,12,10,3.9,'#c9
  // docentbureau met laptop en kabel
  tafel(b,3.6,-2.3,2,.9,-.3,'#f6f0e2');pl.laptop=laptop(b,3.45,.74,-2.35,-.22,canvas(512,320),{w:.72});
  const kb=[[.2,3.03,-.32],[.5,3.72,-.45],[5.7,3.72,-.5],[5.7,.06,-.6],[4.5,.06,-1.6],[4.4,.78,-1.75],[3.86,.77,-2]];for(let i=1;i<kb.length;i++)b.staaf(kb[i-1],kb[i],.035,K.zwart);b.doos(3.84,.755,-2.02,.1,.04,.06,'#444444');b.cil(4.3,.74,-2.45,.05,.11,'#ffffff');
- persoon(b,5.1,-3,-.75,{shirt:'#5b4b8a',haar:'#9a9a9a',bril:1,arm:'voor'});
- [[-3.6,.4,'#d24d4d','#2b1b12','#f0c3a0'],[-1.6,.4,K.teal,'#7a4b22','#e2b08c'],[-3.6,2.7,'#f2c14e','#c79a4f','#f0c9a8',1],[-1.6,2.7,'#44515a','#231815','#c98f68']].forEach(([x,z,s,h,u,l])=>{tafel(b,x,z,1.5,.65);stoel(b,x,z+.72,Math.PI);persoon(b,x,z+.72,Math.PI,{zit:1,shirt:s,haar:h,huid:u,lang:l});laptop(b,x,.74,z-.1,0,null);vl.push(vlek(x,z+.4,2.2,1.9))});
+ mens(b,5.1,-3,-.75,{shirt:'#5b4b8a',haar:'#9a9a9a',bril:1,arm:'voor',rits:1});
+ [[-3.6,.4,'#d24d4d','#2b1b12','#e6b795'],[-1.6,.4,K.teal,'#7a4b22','#e2b08c'],[-3.6,2.7,'#f2c14e','#c79a4f','#e6bb98',1],[-1.6,2.7,'#44515a','#231815','#c98f68']].forEach(([x,z,s,h,u,l])=>{tafel(b,x,z,1.5,.65);stoel(b,x,z+.72,Math.PI);mens(b,x,z+.72,Math.PI,{zit:1,shirt:s,haar:h,huid:u,...(l?{lang:1,v:1}:{})});laptop(b,x,.74,z-.1,0,null);vl.push(vlek(x,z+.4,2.2,1.9))});
  plant(b,-5.4,-4.4,1.5);vl.push(vlek(3.6,-2.3,2.8,1.7),vlek(-5.4,-4.4,1.2),vlek(5.1,-3,.9));
  DEC.lokaal={mesh:maakMesh(b),midden:[0,.5,0],straal:9.5,platen:pl,vlekken:vl,robots:[],plek:[[1.5,-3.2],[2.55,-3.8]],zicht:{overzicht:[[1.2,2.5,5.6],[.75,1.75,-3]],beamer:[[-.9,2.85,1.9],[.05,2.95,-.6]],laptop:[[3.0,1.65,-.05],[3.5,1.0,-2.3]],doek:[[.6,2,1.2],[.5,2.1,-5]]}};beamerBeeld('geen')}
 
@@ -135,7 +129,7 @@ function bouwHuis(){const b=new Bouw(),pl={},vl=[];kamerSchil(b,12,8,3.7,'#b98f6
  b.cil(-3.7,0,2.2,.2,.04,K.zwart);b.cil(-3.7,0,2.2,.025,1.6,K.zwart);b.cil(-3.7,1.5,2.2,.3,.36,'#ffe2a8',1,.18,18);
  b.cil(2.6,0,.6,.85,.74,K.hout,0,.85,28);stoel(b,3.7,.9,-1.8,K.turq);stoel(b,1.9,1.55,2.5,K.turq);b.cil(2.6,.74,.5,.12,.1,'#ffffff',0,.2,16);b.bol(2.6,.88,.5,.11,'#e0705f',0,1,0,1,10);
  vl.push(vlek(-1.2,2.3,3.4,1.8),vlek(2.6,.6,2.4),vlek(4.6,-3,3,1.6),vlek(-1.6,-3.4,3.8,1.4));
- const f=new Bouw();persoon(f,0,0,0,{shirt:'#b4566e',haar:'#cfcac2',lang:1,bril:1,arm:'voor'});
+ const f=new Bouw();mens(f,0,0,0,{v:1,shirt:'#b4566e',haar:'#cfcac2',lang:1,bril:1,arm:'voor',pas:0});
  DEC.thuis={mesh:maakMesh(b),midden:[0,.5,0],straal:9.2,platen:pl,vlekken:vl,robots:[],fig:{bewoner:{mesh:maakMesh(f),x:1.5,z:-1.6,r:.1,zicht:false}},plek:[[-4.5,-2.9],[-3.6,-3.3]],zicht:{overzicht:[[.4,2.7,6.2],[.1,1.1,-2.2]],kast:[[.4,1.9,-.2],[1.5,1.5,-3.7]],bewoner:[[.2,1.75,2.2],[.1,1.35,-1.8]]}};}
 
 // ---------- servicedesk ----------
@@ -151,8 +145,8 @@ function bouwDesk(){const b=new Bouw(),pl={},vl=[];kamerSchil(b,12,9,3.8,'#9fa9a
  b.doos(2.55,1.05,.15,.3,.02,.2,K.zwart);b.doos(2.55,1.05,.15,.05,.2,.04,K.zwart);b.doos(2.55,1.19,.15,.78,.46,.04,K.zwart);const mc=canvas(370,210),mg=mc.getContext('2d');mg.fillStyle='#f4f7f7';mg.fillRect(0,0,370,210);mg.fillStyle='#8b6fd6';mg.fillRect(0,0,370,34);mg.fillStyle='#cfd8da';for(let i=0;i<5;i++){mg.fillRect(16,52+i*30,60,14);mg.fillRect(90,52+i*30,180+(i%3)*30,14)}pl.mon=maak(b,2.55,1.21,.175,.74,.42,mc,{gloei:.9});b.doos(2.5,1.05,.48,.5,.02,.16,'#3a4246');
  b.cil(-2,1.05,.15,.06,.13,'#8b6fd6');b.doos(-1.4,1.05,.2,.3,.03,.4,'#ffffff');plant(b,5.2,-3.7,1.5);stoel(b,-1.9,-3.6,0,'#8b6fd6');stoel(b,-2.6,-3.6,0,'#8b6fd6');
  vl.push(vlek(.3,-.1,6.6,1.8),vlek(-3.2,-1.9,1.6),vlek(5.2,-3.7,1.3));
- const F=o=>{const f=new Bouw();persoon(f,0,0,0,o);return{mesh:maakMesh(f),x:0,z:-1.15,r:.05,zicht:false}};
- DEC.werkdag={mesh:maakMesh(b),midden:[0,.5,-.3],straal:9.2,platen:pl,vlekken:vl,robots:[],fig:{boos:F({shirt:'#b3362f',haar:'#2a1d16',arm:'hoog',broek:'#333333'}),herhaal:F({shirt:'#e9b949',haar:'#8a5a2b',lang:1,arm:'voor',huid:'#f0c3a0'}),plan:F({shirt:'#3e6fb0',haar:'#171310',huid:'#8d5a3b'}),vol:F({shirt:'#5f9a55',haar:'#6b4a2f',bril:1,arm:'voor'})},plek:[[1.75,-2.5],[2.75,-2.8]],zicht:{overzicht:[[.2,1.95,4.1],[0,1.4,-2.2]],klant:[[.3,1.75,1.75],[0,1.42,-1.6]],printer:[[-1.6,1.9,.95],[-3.2,.95,-2]],scherm:[[2.4,1.65,1.35],[2.55,1.35,.1]]}};klokTijd(8,30)}
+ const F=o=>{const f=new Bouw();mens(f,0,0,0,o);return{mesh:maakMesh(f),x:0,z:-1.15,r:.05,zicht:false}};
+ DEC.werkdag={mesh:maakMesh(b),midden:[0,.5,-.3],straal:9.2,platen:pl,vlekken:vl,robots:[],fig:{boos:F({shirt:'#b3362f',haar:'#2a1d16',arm:'hoog',broek:'#333333',pas:0}),herhaal:F({v:1,shirt:'#e9b949',haar:'#8a5a2b',lang:1,arm:'voor',huid:'#e6b795',pas:0}),plan:F({shirt:'#3e6fb0',haar:'#171310',huid:'#8d5a3b',rits:1,pas:0}),vol:F({shirt:'#5f9a55',haar:'#6b4a2f',bril:1,arm:'voor',pas:0})},plek:[[1.75,-2.5],[2.75,-2.8]],zicht:{overzicht:[[.2,1.95,4.1],[0,1.4,-2.2]],klant:[[.3,1.75,1.75],[0,1.42,-1.6]],printer:[[-1.6,1.9,.95],[-3.2,.95,-2]],scherm:[[2.4,1.65,1.35],[2.55,1.35,.1]]}};klokTijd(8,30)}
 
 // ---------- deuren ----------
 const DEUR={ja:{kl:'#2fb39a',x:-3,r:.38,t:'Ja, dit wil ik'},twijfel:{kl:'#f2c14e',x:0,r:0,t:'Ik twijfel nog'},nee:{kl:'#e0705f',x:3,r:-.38,t:'Dit past niet bij mij'}};
@@ -190,7 +184,7 @@ function bouwWerkplaats(){const b=new Bouw(),pl={},vl=[],fig={};kamerSchil(b,12,
  b.op(4.7,0,-4.1,0,b=>{for(const s of[-.7,.7])b.doos(s,0,0,.05,2.2,.5,'#6b7378');for(const y of[.1,.8,1.5,2.15])b.doos(0,y,0,1.45,.04,.5,'#8a9399');for(let i=0;i<5;i++)for(let j=0;j<3;j++)b.doos(-.55+i*.27,.14+j*.7,.02,.22,.18+(i+j)%2*.08,.36,['#3fae5a','#4a86e8','#f2c14e','#e0705f','#c8a46e'][(i+j*2)%5])});
  b.doos(4.4,0,-1.7,.9,.6,.7,'#c8a46e');b.doos(4.4,.6,-1.7,.62,.4,.5,'#d4b27c');b.doos(4.4,.601,-1.7,.9,.004,.08,'#e9dcb8');b.doos(4.4,1.001,-1.7,.62,.004,.08,'#e9dcb8');b.doos(3.6,0,-1.2,.6,.12,.45,'#d4b27c');
  plant(b,-5.2,-3.9,1.4);vl.push(vlek(-2.8,-3.1,3.2,1.6),vlek(2.0,-3.2,3,1.6),vlek(4.4,-1.7,1.4),vlek(-5.2,-3.9,1.2));
- const f=new Bouw();persoon(f,0,0,0,{shirt:'#3fae5a',haar:'#2a1d16',lang:1,huid:'#c98f68',arm:'voor'});fig.collega={mesh:maakMesh(f),x:.4,z:-1.4,r:.1,zicht:false};
+ const f=new Bouw();mens(f,0,0,0,{v:1,shirt:'#3fae5a',haar:'#2a1d16',lang:1,huid:'#c98f68',arm:'voor'});fig.collega={mesh:maakMesh(f),x:.4,z:-1.4,r:.1,zicht:false};
  DEC.werkplaats={mesh:maakMesh(b),midden:[0,.5,-.5],straal:9.2,platen:pl,vlekken:vl,robots:[],fig,plek:[[-1.25,-3.6],[-.2,-3.9]],zicht:{overzicht:[[.2,2.3,4.8],[0,1.05,-2.8]],pc:[[-2.85,1.5,-2.0],[-3.1,1.08,-3.25]],bureau:[[1.75,1.6,-.5],[2.1,.95,-3.5]],collega:[[.4,1.7,2.0],[.4,1.3,-1.4]]}};werkplekScherm('uit')}
 
 // ---------- AI-lab ----------
@@ -211,6 +205,6 @@ function bouwAilab(){const b=new Bouw(),pl={},vl=[],fig={};kamerSchil(b,12,9,4,'
  b.bol(-4.7,.3,2.4,.5,'#f2c14e',0,.6,0,1,14);b.bol(-3.7,.3,3.1,.48,'#e5408f',0,.6,0,1,14);
  tafel(b,3.1,-.9,1.8,.8,-.2,'#f6f0e2');const lc=canvas(256,160),lg=lc.getContext('2d');lg.fillStyle='#fff';lg.fillRect(0,0,256,160);lg.fillStyle='#1f7a4a';lg.fillRect(0,0,256,22);lg.fillStyle='#fff';lg.font='700 14px Arial,sans-serif';lg.fillText('Klanten.xlsx',8,16);lg.fillStyle='#cfd8da';for(let i=0;i<7;i++){lg.fillRect(8,30+i*18,70,10);lg.fillRect(86,30+i*18,90,10);lg.fillRect(184,30+i*18,62,10)}pl.lapc=laptop(b,3.1,.74,-1.0,-.2,lc,{w:.44});stoel(b,3.2,-.1,Math.PI-.2,'#4a86e8');
  plant(b,5.2,1.5,1.5);plant(b,-5.3,-3.9,1.4);vl.push(vlek(-3.2,-.5,2.4),vlek(3.1,-.9,2.4,1.5),vlek(4.8,-3.9,1.3),vlek(5.2,1.5,1.2));
- const f=new Bouw();persoon(f,0,0,0,{shirt:'#e9b949',haar:'#171310',huid:'#8d5a3b',arm:'voor',bril:1});fig.collega={mesh:maakMesh(f),x:2.4,z:-.3,r:-.4,zicht:false};
+ const f=new Bouw();mens(f,0,0,0,{shirt:'#e9b949',haar:'#171310',huid:'#8d5a3b',arm:'voor',bril:1});fig.collega={mesh:maakMesh(f),x:2.4,z:-.3,r:-.4,zicht:false};
  DEC.ailab={mesh:maakMesh(b),midden:[0,.5,-.5],straal:9.4,platen:pl,vlekken:vl,robots:[],fig,plek:[[-2.6,-3.4],[-1.75,-3.75]],zicht:{overzicht:[[0,2.3,5.6],[-.2,1.6,-3]],scherm:[[0,2.5,1.2],[0,2.6,-4.4]],collega:[[1.0,1.7,2.0],[2.5,1.25,-.6]]}};aiScherm()}
 function bouwWereld(){bouwPlein();bouwLokaal();bouwHuis();bouwDesk();bouwWerkplaats();bouwAilab();bouwDeuren()}

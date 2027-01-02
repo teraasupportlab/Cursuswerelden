@@ -50,9 +50,20 @@ float golf(vec3 p){float a=0.;for(int i=0;i<6;i++){float d=distance(p.xz,uZ[i].x
 float schaduw(vec3 p,vec3 n){vec4 q=uLVP*vec4(p+n*.05,1.);vec3 s=q.xyz*.5+.5;if(s.x<0.||s.y<0.||s.x>1.||s.y>1.)return 1.;s.z-=.0012;float r=0.,k=1./2048.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)r+=texture(uSh,vec3(s.xy+vec2(x,y)*k*1.4,s.z));return r/9.;}
 vec3 hemelkleur(vec3 d){float h=clamp(d.y,0.,1.);vec3 a=mix(vec3(.36,.42,.43),vec3(.62,.9,.88),uDag),b=mix(vec3(.07,.09,.1),vec3(.08,.46,.48),uDag);vec3 c=mix(a,b,pow(h,.55));float s=max(dot(d,uSun),0.);return c+mix(vec3(.5,.3,.2),vec3(1.,.75,.4),uDag)*(pow(s,12.)*.18+pow(s,400.)*2.5);}
 vec3 toon(vec3 c){c=c*(c*2.2+.04)/(c*(c*1.95+.62)+.12);return pow(clamp(c,0.,1.),vec3(1./2.2));}
-vec3 belicht(vec3 col,vec3 n,vec3 p,float em){vec3 v=normalize(uCam-p);if(dot(n,v)<0.)n=-n;float a=max(leven(p),uEigen),l=dot(col,vec3(.3,.6,.1));col=mix(mix(vec3(l)*vec3(.62,.74,.9),col,.36)*.5,col,a);
+// zachte studio-weerspiegeling: donkere vloer, lichte lucht en twee lichtbakken
+vec3 studio(vec3 r,vec3 K,vec3 T,float ruw){float e=mix(.04,.5,ruw);vec3 c=mix(vec3(.10,.11,.14),vec3(.62,.72,.86),smoothstep(-.25-e,.45+e,r.y));return c+vec3(1.,.95,.86)*smoothstep(.80-e,.93+e*.3,dot(r,K))*2.4*(1.-ruw*.7)+vec3(.55,.75,1.)*smoothstep(.72-e,.9+e*.3,dot(r,T))*1.5*(1.-ruw*.7);}
+vec3 materiaal(vec3 col,vec3 n,vec3 p,vec3 v,float g,vec3 hemi,float sh){vec3 X=normalize(cross(vec3(0.,1.,0.),v)),K=normalize(v*.75+vec3(0.,.75,0.)-X*.85),T=normalize(-v*.75+vec3(0.,.55,0.)+X*1.);
+ float huid=step(1.5,g)*step(g,2.5),stof=step(2.5,g)*step(g,3.5),haar=step(3.5,g)*step(g,4.5),glas=step(4.5,g)*step(g,5.5),oog=step(5.5,g)*step(g,6.5),rub=step(6.5,g);
+ float ruw=.16+huid*.44+stof*.7+haar*.5-glas*.12-oog*.1+rub*.3,f0=.045+glas*.02,nk=dot(n,K),nv=max(dot(n,v),0.);
+ vec3 dif=mix(vec3(max(nk,0.)),pow(vec3(clamp(nk*.5+.5,0.,1.)),vec3(1.35,1.65,1.8)),huid);dif=mix(dif,vec3(max((nk+.25)/1.25,0.)),stof);
+ vec3 o=col*(hemi*.62+vec3(1.12,1.04,.94)*dif*.95+vec3(.45,.6,.85)*max(dot(n,T),0.)*.55+vec3(.5,.42,.34)*max(dot(n,uSun),0.)*sh);
+ float fr=f0+(1.-f0)*pow(1.-nv,5.)*(1.-ruw*.75);o+=studio(reflect(-v,n),K,T,ruw)*fr*(1.-stof*.85);
+ vec3 h=normalize(K+v);float gl=mix(260.,9.,sqrt(ruw));o+=vec3(1.,.96,.9)*pow(max(dot(n,h),0.),gl)*(.5*(1.-ruw)+.035)*(1.-stof);
+ o+=col*haar*(pow(max(1.-abs(dot(n,normalize(h+vec3(0.,.25,0.)))-.93)*6.,0.),2.)*.35);
+ o+=col*stof*pow(1.-nv,3.)*.5;o+=glas*col*1.6;return o;}
+vec3 belicht(vec3 col,vec3 n,vec3 p,float em){float g=-em;em=max(em,0.);vec3 v=normalize(uCam-p);if(dot(n,v)<0.)n=-n;float a=max(leven(p),uEigen),l=dot(col,vec3(.3,.6,.1));col=mix(mix(vec3(l)*vec3(.62,.74,.9),col,.36)*.5,col,a);
  float sh=schaduw(p,n),d=max(dot(n,uSun),0.)*sh;vec3 hemi=mix(vec3(.36,.31,.27),mix(vec3(.46,.54,.68),vec3(.56,.68,.80),uDag),n.y*.5+.5);
- vec3 o=col*(hemi*mix(.92,1.2,a)+mix(vec3(.55,.5,.5),vec3(1.5,1.28,1.0),max(uDag*.6,a))*d);float f=pow(1.-max(dot(n,v),0.),4.);o+=f*.05*hemi;
+ vec3 o=col*(hemi*mix(.92,1.2,a)+mix(vec3(.55,.5,.5),vec3(1.5,1.28,1.0),max(uDag*.6,a))*d);float f=pow(1.-max(dot(n,v),0.),4.);o+=f*.05*hemi;if(g>.5)o=materiaal(col,n,p,normalize(uCam-p),g,hemi,sh)*mix(.42,1.,max(a,uDag));
  o+=col*em*mix(.08,1.,a)+vec3(.15,.9,.85)*golf(p)*.5;float m=1.-exp(-pow(distance(p,uCam)*uMist,2.));return mix(o,hemelkleur(normalize(vec3(p.x-uCam.x,0.02,p.z-uCam.z))),m);}`;
 const P={};
 function prog(n,vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,KOP+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(n+': '+gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(n+': '+gl.getProgramInfoLog(p));
@@ -70,7 +81,11 @@ function startMotor(){
  schT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,schT);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,2048,2048);for(const[k,w]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,w);
  schF=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,schF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,schT,0);gl.drawBuffers([gl.NONE]);gl.bindFramebuffer(gl.FRAMEBUFFER,null);leegVao=gl.createVertexArray();
 }
-function maakMesh(b){const a=gl.createVertexArray(),bf=gl.createBuffer(),d=new Float32Array(b.v);gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);[[0,3,0],[1,3,3],[2,3,6],[3,1,9]].forEach(([l,n,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,40,o*4)});gl.bindVertexArray(null);return{a,n:d.length/10}}
+// eerst de gegevens (kan op de achtergrond), dan pas naar de videokaart
+function netData(b){let I=null;if(b.net){const l=[];let q=0;const los=t=>{while(q<t)l.push(q++)};for(const w of b.net){los(w.S);for(const v of w.I)l.push(v+w.S);q=w.S+w.n}los(b.v.length/10);I=new Uint32Array(l)}return{v:new Float32Array(b.v),I}}
+function meshVan(d){const a=gl.createVertexArray();gl.bindVertexArray(a);if(d.I){gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,d.I,gl.STATIC_DRAW)}gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,d.v,gl.STATIC_DRAW);[[0,3,0],[1,3,3],[2,3,6],[3,1,9]].forEach(([l,n,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,40,o*4)});gl.bindVertexArray(null);return{a,n:d.v.length/10,i:d.I?d.I.length:0}}
+const maakMesh=b=>{const m=meshVan(netData(b));m.mens=b.mens;return m},LEEG={a:null,n:0,i:0};
+const trek=m=>{if(!m.n)return;gl.bindVertexArray(m.a);if(m.i)gl.drawElements(gl.TRIANGLES,m.i,gl.UNSIGNED_INT,0);else gl.drawArrays(gl.TRIANGLES,0,m.n)};
 function upload(t,src){gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D)}
 const aniso=gl&&gl.getExtension('EXT_texture_filter_anisotropic');
 function maakTex(src){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,8);upload(t,src);return t}
@@ -82,15 +97,15 @@ function zetPlaat(p,[a,b,c,d]){p.n=norm(cross(sub(b,a),sub(d,a)));gl.bindBuffer(
 const ZON=norm([.48,.78,.52]);
 const kijk={oog:[0,1.65,22],punt:[0,1.6,0],fov:.95,schuif:0,schuifX:0,W:1,H:1,VP:null,as:null};
 let dpr=Math.min(devicePixelRatio||1,1.5),snip=null;
-function schaduwKaart(s){const c=s.midden,r=s.straal,L=look(add(c,mul(ZON,r*2)),c),o=[1/r,0,0,0,0,1/r,0,0,0,0,-2/(r*4),0,0,0,-1,1];s.lvp=mm(o,L.m);gl.bindFramebuffer(gl.FRAMEBUFFER,schF);gl.viewport(0,0,2048,2048);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(P.diep.p);gl.uniformMatrix4fv(P.diep.u.uVP,false,s.lvp);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,3);gl.bindVertexArray(s.mesh.a);gl.drawArrays(gl.TRIANGLES,0,s.mesh.n);gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
+function schaduwKaart(s){const c=s.midden,r=s.straal,L=look(add(c,mul(ZON,r*2)),c),o=[1/r,0,0,0,0,1/r,0,0,0,0,-2/(r*4),0,0,0,-1,1];s.lvp=mm(o,L.m);gl.bindFramebuffer(gl.FRAMEBUFFER,schF);gl.viewport(0,0,2048,2048);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(P.diep.p);gl.uniformMatrix4fv(P.diep.u.uVP,false,s.lvp);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,3);trek(s.mesh);gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
 function stel(n,s,t){const{p,u}=P[n];gl.useProgram(p);gl.uniformMatrix4fv(u.uVP,false,kijk.VP);gl.uniform3fv(u.uCam,kijk.oog);gl.uniform3fv(u.uSun,ZON);gl.uniform4fv(u.uZ,s.zones||Array(24).fill(0));gl.uniform1f(u.uAlles,s.zones?0:1);gl.uniform1f(u.uDag,s.dag??1);gl.uniform1f(u.uMist,s.mist||0);gl.uniform1f(u.uT,t);gl.uniformMatrix4fv(u.uLVP,false,s.lvp);gl.uniform1i(u.uSh,1);return u}
 function richtCamera(){const w=cv.clientWidth,h=cv.clientHeight,W=Math.round(w*dpr),H=Math.round(h*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}kijk.W=w;kijk.H=h;const asp=w/h,fov=asp<1?Math.min(1.35,kijk.fov*1.35):kijk.fov,T=1/Math.tan(fov/2),n=.1,f=260,s=kijk.schuif,sx=kijk.schuifX,L=look(kijk.oog,kijk.punt);kijk.as=L;kijk.tan=[asp/T,1/T];kijk.VP=mm([T/asp,0,0,0,0,T,0,0,sx,-s,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0],L.m)}
 function teken(s,t){
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,schT);gl.activeTexture(gl.TEXTURE0);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);
  gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);let u=stel('hemel',s,t);gl.uniform3fv(u.uX,kijk.as.x);gl.uniform3fv(u.uY,kijk.as.y);gl.uniform3fv(u.uV,kijk.as.z);gl.uniform4f(u.uTan,kijk.tan[0],kijk.tan[1],kijk.schuif,kijk.schuifX);gl.uniform1f(u.uKamer,s.zones?0:1);gl.bindVertexArray(leegVao);gl.drawArrays(gl.TRIANGLES,0,3);
- gl.enable(gl.DEPTH_TEST);u=stel('vorm',s,t);gl.uniform1f(u.uEigen,0);gl.uniformMatrix4fv(u.uMod,false,M.I());gl.bindVertexArray(s.mesh.a);gl.drawArrays(gl.TRIANGLES,0,s.mesh.n);
- for(const f of Object.values(s.fig||{}))if(f.zicht){gl.uniformMatrix4fv(u.uMod,false,mm(M.T(f.x,f.y||0,f.z),M.RY(f.r||0)));gl.bindVertexArray(f.mesh.a);gl.drawArrays(gl.TRIANGLES,0,f.mesh.n)}
- gl.uniform1f(u.uEigen,1);for(const pop of s.poppen||[])for(const d of pop)if(d.m){gl.uniformMatrix4fv(u.uMod,false,d.m);gl.bindVertexArray(d.mesh.a);gl.drawArrays(gl.TRIANGLES,0,d.mesh.n)}
+ gl.enable(gl.DEPTH_TEST);u=stel('vorm',s,t);gl.uniform1f(u.uEigen,0);gl.uniformMatrix4fv(u.uMod,false,M.I());trek(s.mesh);trekMensen(u,s.mesh.mens,null,0);
+ for(const f of Object.values(s.fig||{}))if(f.zicht&&(f.mesh.n||f.mesh.mens)&&!(f.mid&&dot(sub(f.mid,kijk.oog),kijk.as.z)>1.2)){const F=f.m||mm(M.T(f.x,f.y||0,f.z),M.RY(f.r||0));gl.uniform1f(u.uEigen,f.eigen||0);gl.uniformMatrix4fv(u.uMod,false,F);trek(f.mesh);trekMensen(u,f.mesh.mens,F,f.eigen)}
+ gl.uniform1f(u.uEigen,1);for(const pop of s.poppen||[])for(const d of pop)if(d.m){gl.uniformMatrix4fv(u.uMod,false,d.m);trek(d.mesh.fijn&&Math.hypot(d.m[12]-kijk.oog[0],d.m[13]-kijk.oog[1],d.m[14]-kijk.oog[2])<3.2?d.mesh.fijn:d.mesh)}
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);u=stel('plaat',s,t);gl.uniform1i(u.uTex,0);
  const toonPlaat=p=>{if(p.uit)return;gl.uniform3fv(u.uN,p.n);gl.uniform1f(u.uGloei,p.gloei);gl.uniform1f(u.uKnip,p.knip);gl.bindTexture(gl.TEXTURE_2D,p.tex);gl.bindVertexArray(p.a);gl.drawArrays(gl.TRIANGLES,0,6)};
  for(const p of Object.values(s.platen))toonPlaat(p);gl.depthMask(false);for(const p of s.vlekken||[])toonPlaat(p);gl.depthMask(true);for(const p of s.robots||[])toonPlaat(p);

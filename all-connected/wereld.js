@@ -23,13 +23,7 @@ for(const p of Object.values(PLEKKEN)){p.bh=4.15;p.sx=p.x+Math.sin(p.r)*4.7;p.sz
 // van plek-maten naar studio-maten
 const W=(id,[x,y,z])=>{const p=PLEKKEN[id],c=Math.cos(p.r),s=Math.sin(p.r);return[p.x+x*c+z*s,y,p.z-x*s+z*c]};
 // ---------- losse onderdelen ----------
-function persoon(b,x,z,r,o={}){const huid=o.huid||'#e2b08c',shirt=o.shirt||K.roest,broek=o.broek||'#2f3d52',haar=o.haar||'#3b2a20',zit=o.zit;b.op(x,o.y||0,z,r,b=>{const y=zit?.46:.84;
- if(zit){for(const s of[-1,1]){b.staaf([s*.1,.52,0],[s*.11,.52,.42],.15,broek);b.staaf([s*.11,.5,.42],[s*.11,.05,.44],.12,broek);b.doos(s*.11,0,.5,.12,.08,.26,'#e8e8e8')}}
- else for(const s of[-1,1]){b.cil(s*.1,.06,0,.075,.8,broek,0,.09,10);b.doos(s*.1,0,.05,.12,.08,.28,'#e8e8e8')}
- b.cil(0,y-.02,0,.17,.5,shirt,0,.215,14);b.bol(0,y+.48,0,.215,shirt,0,.45,0,.5);
- const A=o.arm||'neer';for(const s of[-1,1]){const S=[s*.23,y+.46,0];let E=[s*.28,y+.2,.03],H=[s*.26,y-.04,.1];if(zit||A==='voor'){E=[s*.27,y+.22,.1];H=[s*.15,y+.22,.4]}if(A==='hoog'&&s===1){E=[s*.4,y+.55,.12];H=[s*.36,y+.82,.18]}b.staaf(S,E,.1,shirt);b.staaf(E,H,.075,huid);b.bol(...H,.055,huid,0,1,0,1,8)}
- b.cil(0,y+.54,0,.055,.12,huid,0,.055,10);b.bol(0,y+.79,0,.16,huid,0,1.12);b.bol(0,y+.82,-.018,.178,haar,0,1.12,0,.5);b.bol(0,y+.78,-.05,.165,haar,0,1.1,.3,o.lang?1:.72);
- if(o.lang)b.doos(0,y+.48,-.12,.28,.3,.09,haar);if(o.sjaal)b.cil(0,y+.5,0,.15,.09,o.sjaal,0,.11,14);for(const s of[-1,1])b.bol(s*.056,y+.8,.15,.018,'#1c1c1c',0,1,0,1,6);if(o.bril)for(const s of[-1,1]){const X=s*.062,Y=y+.8;for(const k of[-1,1]){b.doos(X,Y+k*.034-.004,.168,.088,.008,.01,'#4a3a5a');b.doos(X+k*.042,Y-.034,.168,.008,.07,.01,'#4a3a5a')}b.doos(s*.012,Y+.004,.172,.026,.008,.01,'#4a3a5a')}})}
+// personen: zie mensen.js
 function plant(b,x,z,s=1,y=0){b.cil(x,y,z,.15*s,.32*s,'#e9dccf',0,.2*s,14);for(let i=0;i<9;i++){const a=i*2.4,r=(.2+.05*(i%3))*s,h=(.62+.13*(i%4))*s;b.staaf([x,y+.3*s,z],[x+Math.cos(a)*r,y+h,z+Math.sin(a)*r],.02*s,'#4d8a4a');b.bol(x+Math.cos(a)*r*1.15,y+h,z+Math.sin(a)*r*1.15,.11*s,i%2?'#5d9d55':'#77b062',0,1.5,0,1,8)}}
 function tafel(b,x,z,w,d,r=0,kl='#ead9c4',h=.74){b.op(x,0,z,r,b=>{b.doos(0,h-.05,0,w,.05,d,kl);for(const i of[-1,1])for(const k of[-1,1])b.doos(i*(w/2-.07),0,k*(d/2-.07),.05,h-.05,.05,'#4c4543')})}
 function stoel(b,x,z,r,kl=K.zalm){b.op(x,0,z,r,b=>{b.doos(0,.43,0,.42,.05,.42,kl);b.doos(0,.55,-.2,.4,.36,.04,kl);for(const i of[-1,1]){for(const k of[-1,1])b.doos(i*.17,0,k*.17,.035,.43,.035,'#4b4543');b.doos(i*.17,.45,-.2,.03,.2,.03,'#4b4543')}})}
@@ -101,12 +95,13 @@ function zetWifi(plek,kamers){const f=DEC.plein?.fig;if(!f)return;for(const k of
 const REP={a:-.55,b:.35,o:1.5,m:-.12};
 const BAK={maken:{x:-3.15,bord:'Maken',kl:'#e3a008'},opnieuw:{x:-2.4,bord:'Opnieuw',kl:'#3fa66b'},inleveren:{x:-1.65,bord:'Inleveren',kl:'#8b9499'}};
 
-const MENS={ria:{shirt:'#c98a2e',haar:'#dcd6cf',bril:1},yusuf:{shirt:'#3fa66b',haar:'#171310',huid:'#b98052'},ineke:{shirt:'#a82f5c',haar:'#7a4a2b',lang:1},
- gerda:{shirt:'#2f7f7b',haar:'#cfc9c2',bril:1,lang:1},rob:{shirt:'#c9692f',haar:'#8d8780'},wim:{shirt:'#2f5c9e',haar:'#e4dfd8',bril:1},omar:{shirt:'#e07b39',haar:'#171310',huid:'#9a6540'},
- els:{shirt:'#7a5ab5',haar:'#b9a48c',bril:1},bram:{shirt:'#2f8f8a',haar:'#a8683a'},nadia:{shirt:'#c23b6b',haar:'#1d1512',huid:'#b98052',lang:1},
- karin:{shirt:'#3a7fd0',haar:'#c79a4f',lang:1},joop:{shirt:'#7a8f3a',haar:'#d7d2cb'},hanna:{shirt:'#4b5f86',haar:'#dcd6cf'},peter:{shirt:'#5f6f62',haar:'#5a4636',bril:1},
- k1:{shirt:'#d6457a',haar:'#2a1c16',huid:'#8a5a3a',lang:1},k2:{shirt:'#5b4b8a',haar:'#c79a4f'}};
+const MENS={ria:{v:1,shirt:'#c98a2e',haar:'#dcd6cf',bril:1},yusuf:{shirt:'#3fa66b',haar:'#171310',huid:'#b98052'},ineke:{v:1,shirt:'#a82f5c',haar:'#7a4a2b',lang:1},
+ gerda:{v:1,shirt:'#2f7f7b',haar:'#cfc9c2',bril:1,lang:1},rob:{rits:1,shirt:'#c9692f',haar:'#8d8780'},wim:{shirt:'#2f5c9e',haar:'#e4dfd8',bril:1},omar:{kort:1,shirt:'#e07b39',haar:'#171310',huid:'#9a6540'},
+ els:{v:1,shirt:'#7a5ab5',haar:'#b9a48c',bril:1},bram:{rits:1,shirt:'#2f8f8a',haar:'#a8683a'},nadia:{v:1,shirt:'#c23b6b',haar:'#1d1512',huid:'#b98052',lang:1},
+ karin:{v:1,shirt:'#3a7fd0',haar:'#c79a4f',lang:1},joop:{rits:1,shirt:'#7a8f3a',haar:'#d7d2cb'},hanna:{v:1,shirt:'#4b5f86',haar:'#dcd6cf'},peter:{shirt:'#5f6f62',haar:'#5a4636',bril:1},
+ k1:{v:1,shirt:'#d6457a',haar:'#2a1c16',huid:'#8a5a3a',lang:1},k2:{shirt:'#5b4b8a',haar:'#c79a4f'}};
 
+for(const m of Object.values(MENS))m.pas=0;
 function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
  // buiten: gras, stoep, huizen, bomen en lantaarns
  m.cil(0,-.42,0,70,.1,'#5f7d5c',0,70,48);m.doos(0,-.32,0,46,.05,38,'#8f8c95');
@@ -140,8 +135,8 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
   // koffietafel tegen de wand
   b.doos(2.75,0,-1.85,1.4,.85,.55,K.hout);b.doos(2.45,.85,-1.9,.34,.45,.32,K.zwart);b.bol(2.45,1.15,-1.73,.025,'#7dffa8',2.5,1,0,1,8);for(let i=0;i<4;i++)mok(b,2.85+i*.14,.85,-1.75,STIFT[i]);plant(b,-3.25,-1.75,1.4)});
  poster('balie',-1.95,1.0,1.5,1.1,['Inloop','14 tot 17 uur','Welkom!']);
- F('ria','balie',b=>{persoon(b,-1.15,-1.35,.1,MENS.ria);b.doos(-1.05,1.03,-.96,.26,.19,.02,K.zwart)},true);F('yusuf','balie',b=>{persoon(b,0,-1.4,0,{...MENS.yusuf,arm:'hoog'})},true);F('ineke','balie',b=>persoon(b,1.15,-1.35,-.1,{...MENS.ineke,arm:'voor'}),true);
- F('a_balie','balie',b=>{for(const[i,n]of['ria','ineke'].entries()){stoel(b,-2.7+i*.9,-1.35+i*.1,.5,K.lila);persoon(b,-2.66+i*.9,-1.32+i*.1,.5,{...MENS[n],zit:1})}for(let i=0;i<11;i++){const x=-3.3+i*.66,y=2.42-Math.sin(i/10*3.14)*.3;b.vlak([x,y,-2.1],[x+.3,y,-2.1],[x+.15,y-.34,-2.1],[x+.15,y-.34,-2.1],hex(STIFT[i%5]),.3)}});
+ F('ria','balie',b=>{mens(b,-1.15,-1.35,.1,MENS.ria);b.doos(-1.05,1.03,-.96,.26,.19,.02,K.zwart)},true);F('yusuf','balie',b=>{mens(b,0,-1.4,0,{...MENS.yusuf,arm:'hoog'})},true);F('ineke','balie',b=>mens(b,1.15,-1.35,-.1,{...MENS.ineke,arm:'voor'}),true);
+ F('a_balie','balie',b=>{for(const[i,n]of['ria','ineke'].entries()){stoel(b,-2.7+i*.9,-1.35+i*.1,.5,K.lila);mens(b,-2.66+i*.9,-1.32+i*.1,.5,{...MENS[n],zit:1})}for(let i=0;i<11;i++){const x=-3.3+i*.66,y=2.42-Math.sin(i/10*3.14)*.3;b.vlak([x,y,-2.1],[x+.3,y,-2.1],[x+.15,y-.34,-2.1],[x+.15,y-.34,-2.1],hex(STIFT[i%5]),.3)}});
  V('balie',0,-.5,4.4,1.8);
 
  // ----- 2. gesprekstafel -----
@@ -149,8 +144,8 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
   for(const s of[-1,1])plant(b,s*3.2,-1.75,1.4);b.cil(2.35,0,-1.7,.18,.03,K.zwart);b.cil(2.35,.03,-1.7,.02,1.75,K.zwart,0,.02,8);b.cil(2.35,1.65,-1.7,.26,.3,'#ffe2a3',1.1,.16,18)});
  poster('gesprek',-2.0,1.0,1.6,1.25,['1 Vraag door','2 Vat samen','3 Leg uit']);
  const spul={gerda:b=>laptop(b,.1,.77,-.95,Math.PI,null,{w:.4}),rob:b=>{b.doos(.1,.77,-.9,.1,.012,.19,K.zwart);for(let i=0;i<4;i++)b.doos(-.25+i*.07,.77+i*.004,-.95+i*.03,.16,.004,.11,['#7fb7d6','#e9b872','#86b37a','#d68f8f'][i])},wim:b=>{b.doos(.05,.77,-.9,.5,.03,.34,'#f7f2e6');for(let i=0;i<5;i++)b.doos(.05,.802,-1.02+i*.05,.42,.002,.008,'#222222')}};
- for(const n of['gerda','rob','wim'])F(n,'gesprek',b=>{persoon(b,0,-1.6,0,{...MENS[n],zit:1});spul[n](b)});
- F('k1','gesprek',b=>persoon(b,0,-1.6,0,{...MENS.k1,zit:1}));F('k2','gesprek',b=>persoon(b,-1.3,-.6,1.4,{...MENS.k2,zit:1}));V('gesprek',0,-.7,3,3);
+ for(const n of['gerda','rob','wim'])F(n,'gesprek',b=>{mens(b,0,-1.6,0,{...MENS[n],zit:1});spul[n](b)});
+ F('k1','gesprek',b=>mens(b,0,-1.6,0,{...MENS.k1,zit:1}));F('k2','gesprek',b=>mens(b,-1.3,-.6,1.4,{...MENS.k2,zit:1}));V('gesprek',0,-.7,3,3);
 
  // ----- 3. netwerkhoek: vergrote stekker met tester, achterkant van de router en een maquette van een huis -----
  zone('netwerk',b=>{tafel(b,0,-1,3.7,.95,0,K.hout,.85);pl.net=monitor(b,1.35,.85,-1.25,.8,canvas(480,288));b.doos(1.35,.85,-.82,.44,.02,.15,'#e9ecee');
@@ -175,12 +170,12 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
  {const[x,Y,z]=ROUT,snoer=(b,a,kl)=>{const P=[[a,Y+.1,z+.15],[a,Y+.09,z+.3],[a+.03,Y+.03,z+.42],[a+.06,Y-.1,z+.63],[a+.08,.1,z+.68]];b.doos(a,Y+.07,z+.19,.07,.055,.09,'#dfe8ee');for(let i=1;i<P.length;i++){b.buis(P[i-1],P[i],.022,kl);b.bol(...P[i],.022,kl,0,1,0,1,8)}};F('snoer_net','netwerk',b=>snoer(b,x-.28,'#3a7fd0'));F('snoer_lap','netwerk',b=>snoer(b,x-.06,'#f2c14e'))}
  for(const[k,[x0,x1,z0,z1]]of Object.entries(KAMER))for(const[i,kl]of['#e0453a','#f2b632','#45b873'].entries())F(`sig_${k}_${i}`,'netwerk',b=>b.doos(HUIS[0]+(x0+x1)/2,HUIS[1],HUIS[2]+(z0+z1)/2,x1-x0-.02,.008,z1-z0-.02,kl,.25));
  for(const[k,p]of Object.entries(ROUTERPLEK))F('rt_'+k,'netwerk',b=>{const x=HUIS[0]+p[0],z=HUIS[2]+p[1],y=HUIS[1]+p[2];if(p[3])b.doos(x,HUIS[1],z,.12,p[2],.08,K.houtd);b.doos(x,y,z,.11,.035,.07,'#ffffff');for(const s of[-1,1])b.staaf([x+s*.04,y+.03,z],[x+s*.05,y+.12,z],.01,'#ffffff');b.bol(x,y+.035,z+.03,.01,'#9447f0',3,1,0,1,6)});
- F('omar','netwerk',b=>persoon(b,HUIS[0]+.05,-1.05,0,{...MENS.omar,arm:'voor'}));V('netwerk',0,-1,4.4,1.8);V('netwerk',HUIS[0],HUIS[2],1.9,1.6);
+ F('omar','netwerk',b=>mens(b,HUIS[0]+.05,-1.05,0,{...MENS.omar,arm:'voor'}));V('netwerk',0,-1,4.4,1.8);V('netwerk',HUIS[0],HUIS[2],1.9,1.6);
  // ----- 4. veilig online: twee computers, de bewoner staat ertussen -----
  zone('veilig',b=>{for(const[i,x]of[[0,-1.3],[1,1.3]]){tafel(b,x,-1.1,2,.9,0,'#ece5f2');pl['v'+i]=monitor(b,x,.74,-1.25,1,canvas(600,360));b.doos(x,.74,-.85,.5,.02,.16,'#e9ecee');stoel(b,x,-.2,Math.PI,K.lila)}plant(b,-3.2,-1.6,1.4);b.doos(-1.95,.74,-.95,.2,.012,.28,K.zwart);b.doos(-1.95,.752,-.95,.17,.003,.24,'#9fc7e8',.4)});V('veilig',0,-1.1,5.4,1.9);
  poster('veilig',2.85,1.3,1.3,1,['1 Stop','2 Check','3 Klik']);
- for(const n of['els','bram','nadia'])F(n,'veilig',b=>persoon(b,0,-1.2,0,{...MENS[n],arm:'voor'}));
- F('a_veilig','veilig',b=>{persoon(b,-1.3,-.25,Math.PI,{...MENS.els,zit:1});persoon(b,1.3,-.25,Math.PI,{...MENS.nadia,zit:1})});
+ for(const n of['els','bram','nadia'])F(n,'veilig',b=>mens(b,0,-1.2,0,{...MENS[n],arm:'voor'}));
+ F('a_veilig','veilig',b=>{mens(b,-1.3,-.25,Math.PI,{...MENS.els,zit:1});mens(b,1.3,-.25,Math.PI,{...MENS.nadia,zit:1})});
  // ----- 5. reparatietafel: twee laptops, een opengemaakte laptop en drie bakken -----
  zone('reparatie',b=>{const T=REP;tafel(b,.6,-.95,3.5,1.1,0,K.hout,.9);b.doos(1.5,.9,-.88,.95,.012,.75,'#2f6f8f');
   pl.rep=laptop(b,T.a,.9,-1.1,0,canvas(600,360),{w:.6});pl.rep2=laptop(b,T.b,.9,-1.1,0,canvas(600,360),{w:.5});
@@ -196,21 +191,21 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
  poster('reparatie',-.15,1.5,1.5,.85,['1 Zoek uit','2 Maak','3 Gebruik opnieuw']);
  for(const[k,[x,s]]of Object.entries({links:[REP.a-.3,-1],rechts:[REP.a+.3,1],ander:[REP.b-.25,-1]}))F('stick_'+k,'reparatie',b=>{b.doos(x+s*.02,.903,-.88,.04,.014,.03,'#cfd6da');b.doos(x+s*.085,.9,-.88,.095,.022,.045,K.paars,.2)});
  F('schijf_oud','reparatie',b=>{b.doos(REP.o+.23,.936,-.96,.15,.02,.13,'#c3cace');b.cil(REP.o+.23,.956,-.96,.045,.002,'#8b9499',0,.045,18)});F('schijf_nieuw','reparatie',b=>{b.doos(REP.o+.23,.936,-.96,.15,.02,.13,K.paars,.35);b.doos(REP.o+.23,.956,-.96,.1,.001,.05,'#ffffff',.3)});
- for(const n of['karin','joop'])F(n,'reparatie',b=>persoon(b,1.15,-1.8,0,{...MENS[n],arm:'voor'}));
+ for(const n of['karin','joop'])F(n,'reparatie',b=>mens(b,1.15,-1.8,0,{...MENS[n],arm:'voor'}));
  {const X=BAK.opnieuw.x,D=(k,f)=>F('ding_'+k,'reparatie',b=>b.op(X,.5,-.6,0,f));
   D('laptop',b=>laptop(b,0,0,-.12,0,null,{w:.42}));D('telefoon',b=>{b.doos(0,0,0,.2,.02,.38,K.zwart);b.doos(0,.02,0,.18,.003,.34,'#5d7f9a');for(const[a,c]of[[[-.08,.026,-.15],[.03,.026,.02]],[[.03,.026,.02],[-.02,.026,.15]],[[.03,.026,.02],[.08,.026,-.06]]])b.staaf(a,c,.006,'#ffffff')});
   D('accu',b=>{b.doos(0,.03,0,.4,.05,.2,'#15181b');b.bol(0,.08,0,.16,'#23282b',0,.4,0,1,16);b.doos(.12,.081,.09,.1,.002,.03,K.geel)});D('kabels',b=>{for(let i=0;i<4;i++)for(let j=0;j<16;j++){const q=j=>[Math.cos(j*.3927)*(.11+i*.018)+(i-1.5)*.05,.03+i*.022,Math.sin(j*.3927)*(.1+i*.012)];b.buis(q(j),q(j+1),.012,STIFT[i],0,.012,6)}});
   D('printer',b=>{b.doos(0,0,0,.5,.22,.36,'#d5d8dc');b.doos(0,.22,-.05,.44,.04,.24,'#8b9499');b.doos(0,.08,.185,.36,.03,.02,K.zwart);b.doos(.04,.06,.24,.26,.004,.14,'#ffffff')})}
- F('a_reparatie','reparatie',b=>{persoon(b,1.15,-1.8,0,{...MENS.joop,arm:'voor'});b.op(BAK.opnieuw.x,.3,-1.75,.4,b=>laptop(b,0,0,-.1,0,null,{w:.36}));b.doos(BAK.maken.x,.3,-1.75,.18,.02,.34,K.zwart)});
+ F('a_reparatie','reparatie',b=>{mens(b,1.15,-1.8,0,{...MENS.joop,arm:'voor'});b.op(BAK.opnieuw.x,.3,-1.75,.4,b=>laptop(b,0,0,-.1,0,null,{w:.36}));b.doos(BAK.maken.x,.3,-1.75,.18,.02,.34,K.zwart)});
  // ----- 6. stille kamer: bank, twee stoelen en zacht licht -----
  zone('stil',b=>{b.doos(0,.12,-1.5,2.4,.32,.85,K.diep);b.doos(0,.4,-1.85,2.4,.5,.2,K.diep);for(const s of[-1,1])b.doos(s*1.2,.12,-1.5,.22,.55,.85,'#4a3780');for(const s of[-1,1]){b.op(s*2.1,0,-.1,-s*1.1,b=>{b.doos(0,.12,0,.9,.32,.8,K.lila);b.doos(0,.4,-.33,.9,.5,.18,K.lila)})}b.cil(0,0,-.3,.06,.42,K.houtd);b.cil(0,.42,-.3,.5,.04,K.hout,0,.5,28);b.doos(.2,.46,-.3,.22,.08,.12,'#ffffff');b.doos(.2,.54,-.3,.09,.05,.03,'#f4eef8');mok(b,-.24,.46,-.2,K.lila);b.cil(-2.6,0,-1.8,.18,.03,K.zwart);b.cil(-2.6,.03,-1.8,.02,1.6,K.zwart,0,.02,8);b.cil(-2.6,1.5,-1.8,.26,.3,'#ffe2a3',1.1,.16,18);plant(b,2.9,-1.8,1.5);b.doos(1.5,1.25,-2.21,1.15,.8,.03,K.hout);b.doos(1.5,1.3,-2.19,1.05,.7,.01,'#9cc4d6');b.doos(1.5,1.3,-2.184,1.05,.26,.006,'#5d8f6b');b.cil(1.75,1.72,-2.186,.1,.008,'#ffe2a3',0,.1,8)});V('stil',0,-1.3,3.4,1.9);
- F('hanna','stil',b=>{persoon(b,0,-1.38,0,{...MENS.hanna,zit:1});b.doos(-.02,.46,-.42,.2,.02,.05,K.houtd);b.vlak([-.11,.47,-.42],[.07,.47,-.42],[.07,.7,-.47],[-.11,.7,-.47],hex(K.houtd));b.vlak([-.09,.49,-.415],[.05,.49,-.415],[.05,.68,-.46],[-.09,.68,-.46],hex('#c9d8e2'))});
- F('peter','stil',b=>{persoon(b,0,-1.38,0,{...MENS.peter,zit:1});b.doos(-.02,.46,-.42,.09,.012,.18,K.zwart)});
+ F('hanna','stil',b=>{mens(b,0,-1.38,0,{...MENS.hanna,zit:1});b.doos(-.02,.46,-.42,.2,.02,.05,K.houtd);b.vlak([-.11,.47,-.42],[.07,.47,-.42],[.07,.7,-.47],[-.11,.7,-.47],hex(K.houtd));b.vlak([-.09,.49,-.415],[.05,.49,-.415],[.05,.68,-.46],[-.09,.68,-.46],hex('#c9d8e2'))});
+ F('peter','stil',b=>{mens(b,0,-1.38,0,{...MENS.peter,zit:1});b.doos(-.02,.46,-.42,.09,.012,.18,K.zwart)});
  // hier laten we later geen bewoners zien: alleen een kaars
  F('a_stil','stil',b=>{b.cil(-.02,.46,-.42,.045,.13,'#fff6e2',0,.045,14);b.bol(-.02,.63,-.42,.022,'#ffc766',3,1.7,0,1,8)});
- F('a_netwerk','netwerk',b=>{for(let i=0;i<13;i++){const x=-3.4+i*.567,y=k=>2.42-Math.sin(k/12*3.14)*.2;b.bol(x,y(i),-2.1,.045,STIFT[i%5],2,1,0,1,8);if(i<12)b.buis([x,y(i)+.04,-2.1],[x+.567,y(i+1)+.04,-2.1],.008,K.zwart)}});F('a_gesprek','gesprek',b=>{persoon(b,0,-1.6,0,{...MENS.gerda,zit:1});persoon(b,-1.3,-.6,1.4,{...MENS.wim,zit:1});mok(b,.1,.77,-.95,'#ffffff')});
+ F('a_netwerk','netwerk',b=>{for(let i=0;i<13;i++){const x=-3.4+i*.567,y=k=>2.42-Math.sin(k/12*3.14)*.2;b.bol(x,y(i),-2.1,.045,STIFT[i%5],2,1,0,1,8);if(i<12)b.buis([x,y(i)+.04,-2.1],[x+.567,y(i+1)+.04,-2.1],.008,K.zwart)}});F('a_gesprek','gesprek',b=>{mens(b,0,-1.6,0,{...MENS.gerda,zit:1});mens(b,-1.3,-.6,1.4,{...MENS.wim,zit:1});mok(b,.1,.77,-.95,'#ffffff')});
  // afsluiting: de bewoners staan in een boog om het midden, met lichtjes boven de zaal. Wie in de stille kamer was, staat er niet bij.
- {const k=new Bouw(),G=['ria','yusuf','gerda','rob','omar','els','bram','wim','nadia','karin','joop'];G.forEach((n,i)=>{const a=Math.PI*(1-i/(G.length-1)),x=Math.cos(a)*4.6,z=1.2-Math.sin(a)*3.4;persoon(k,x,z,Math.atan2(-x,2.5-z),{...MENS[n],arm:i%3===1?'hoog':i%3?'voor':'neer'})});
+ {const k=new Bouw(),G=['ria','yusuf','gerda','rob','omar','els','bram','wim','nadia','karin','joop'];G.forEach((n,i)=>{const a=Math.PI*(1-i/(G.length-1)),x=Math.cos(a)*4.6,z=1.2-Math.sin(a)*3.4;mens(k,x,z,Math.atan2(-x,2.5-z),{...MENS[n],arm:i%3===1?'hoog':i%3?'voor':'neer'})});
   for(const[x,z]of[[-17,-12],[17,-12],[-17,12],[17,12],[0,-13],[-18,2],[18,2]])for(let i=1;i<16;i++){const u=i/16;k.bol(x*u,4.55-Math.sin(u*Math.PI)*.45,2+(z-2)*u,.055,STIFT[i%5],2.4,1,0,1,8)}fig.feest={mesh:maakMesh(k),x:0,y:0,z:0,zicht:false}}
  // langs de rand
  for(const[x,z]of[[-16.8,11.6],[16.8,11.6],[-5.6,12.8],[5.6,12.8]]){plant(b,x,z,1.6);vl.push(vlek(x,z,1.4))}for(const s of[-1,1])b.op(s*11.5,0,11.8,Math.PI,b=>{b.doos(0,.12,0,2.5,.32,.9,K.diep);b.doos(0,.4,-.36,2.5,.5,.22,K.diep)});
