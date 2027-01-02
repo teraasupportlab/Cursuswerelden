@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Een tweede leven | Green Pi Machine</title>
+<link rel="stylesheet" href="stijl.css?v=9">
+</head>
+<body>
+<main id="start">
+  <div>
+    <a class="naaroverzicht" href="https://teraasupportlab.github.io/Cursuswerelden/">← Alle cursuswerelden</a>
+    <h1>Een tweede leven</h1>
+    <p>Bij Green Pi Machine krijgen oude computers een nieuwe taak. Om 16.00 uur opent de buurttuin, en jij maakt de ICT klaar.</p>
+    <p>Kies wat past, wat veilig is en wat lang meegaat. Dan zie je de kas om je heen groeien.</p>
+    <button id="begin" type="button" disabled>Even laden</button>
+    <p class="klein">Tussendoor stoppen mag. Je logboek blijft op dit apparaat bewaard. Hoort bij de cursus Green Pi Machine. Gemaakt door Ter AA in co-creatie met AI. Alle personen zijn verzonnen.</p>
+  </div>
+  <div class="gidsen">
+    <figure><img id="gids-saartje" alt=""><figcaption><b>sAArtje</b>kijkt eerst goed</figcaption></figure>
+    <figure><img id="gids-aadje" alt=""><figcaption><b>AAdje</b>wil meteen beginnen</figcaption></figure>
+  </div>
+</main>
+
+<div id="app" hidden>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="punten"></div>
+  <div id="top">
+    <div id="titel"><b id="plaats">Green Pi Machine</b><span id="teller"></span></div>
+    <button id="terug" type="button" hidden>Terug naar het terrein</button>
+    <button id="slotknop" type="button" hidden>Naar de opening</button>
+    <button id="bonknop" type="button">Logboek</button>
+    <button id="menuknop" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <div id="menu">
+      <button id="weergave" type="button" aria-pressed="false">Zonder 3D</button>
+      <button id="beweging" type="button">Beweging uit</button>
+      <button id="geluid" type="button">Geluid uit</button>
+      <button id="docent" type="button">Voor de docent</button>
+      <button id="wis" type="button">Opnieuw beginnen</button>
+    </div>
+  </div>
+  <nav id="balk" aria-label="Plekken"></nav>
+  <section id="paneel" tabindex="-1" aria-live="polite" aria-label="Gesprek" hidden></section>
+  <div id="voet"><span id="uitleg">Naar een plek: klik op een bord. Lopen: klik op de grond of gebruik de pijltjes. Rondkijken: sleep met de muis.</span><span class="maker">Gemaakt in co-creatie met AI <img src="ter-aa.png" alt="Ter AA" width="45" height="20"></span></div>
+  <div id="sluier"></div>
+</div>
+
+<dialog id="bondialoog" aria-label="Logboek">
+  <div id="boninhoud"></div>
+  <div class="knoppen"><button type="button" class="hoofd" data-sluit>Sluiten</button><button type="button" id="bonprint">Printen of opslaan als pdf</button><button type="button" id="bonkopie">Kopieer voor Excel</button><span id="bonmelding" class="mis" role="status"></span></div>
+</dialog>
+
+<dialog id="wisvraag" aria-labelledby="wiskop">
+  <h2 id="wiskop">Opnieuw beginnen?</h2>
+  <p>Je hele logboek op dit apparaat wordt gewist. Dat kun je niet terugdraaien.</p>
+  <div class="knoppen"><button type="button" class="hoofd" id="wisja">Ja, wis alles</button><button type="button" data-sluit>Nee, ga verder</button></div>
+</dialog>
+
+<dialog id="docentinfo" aria-labelledby="dockop">
+  <h2 id="dockop">Voor de docent</h2>
+  <p>De student maakt de ICT klaar voor een buurttuin, met opgeknapte laptops, een Raspberry Pi, Nextcloud, sensoren en een netwerk. Steeds komt dezelfde vraag terug: wat past, wat is veilig en wat gaat lang mee? Bij een fout komt er uitleg, geen score.</p>
+  <h3>Zo zet je het in</h3>
+  <ul>
+    <li>Gebruik elke plek vlak vóór het onderdeel dat erbij hoort. Het is oefening van het denkwerk. Het echte werk doen studenten met een echte Pi, laptop en server.</li>
+    <li>De inname komt eerst. Daarna kiest de student zelf: datakluis, Pi-werkplek, sensorlab of wolkenkamer. De kas komt als laatste, want daar komt alles samen.</li>
+    <li>In de datakluis wist de student een oefenschijf op drie manieren, en zoekt daarna met een herstelprogramma. Goed om samen te bespreken: waarom is een lege prullenbak niet genoeg?</li>
+    <li>Bij de Pi-werkplek en in de kas typt de student echte Linux-opdrachten. Na twee fouten staat de opdracht erbij.</li>
+    <li>In het sensorlab stelt de student zelf een grens in voor de waterpomp. Er zijn meer goede antwoorden. Laat studenten hun keuze vergelijken.</li>
+    <li>De wolkenkamer legt IaaS, PaaS en SaaS uit met groente. Vraag na afloop: wat klopt er niet aan die vergelijking?</li>
+    <li>In de kas schrijft de student een instructie, en aan het eind een advies aan de eigenaar. Die komen in het logboek. Laat ze elkaars tekst lezen.</li>
+    <li>De zelfbeoordeling gebruikt dezelfde niveaus als de cursus, van 0 tot en met 3.</li>
+    <li>Het logboek kun je printen, opslaan als pdf of plakken in Excel.</li>
+  </ul>
+  <h3>Waar hoort het bij?</h3>
+  <ul>
+    <li>Inname: het beroepsproject, een werkplek inrichten</li>
+    <li>Datakluis: het beroepsproject, gegevens vernietigen met een certificaat</li>
+    <li>Pi-werkplek: de ICT-route Raspberry Pi, en de dagtaken</li>
+    <li>Sensorlab: Elektronica aansturen, Internet der dingen en het IoT-kaartspel</li>
+    <li>Wolkenkamer: Werken in de cloud, Azure AZ-900 en de Nextcloudserver van het beroepsproject</li>
+    <li>De kas: het beroepsproject, het netwerk, testen en instructies</li>
+    <li>Afsluiting: het eindadvies en de zelfbeoordeling</li>
+  </ul>
+  <h3>Goed om te weten</h3>
+  <p>De personen en de buurttuin zijn verzonnen. De tuin is bewust een andere klant dan die in het beroepsproject, zodat er niets wordt verklapt. De opdrachten van Stichting Praktijkleren staan hier niet in. De antwoorden blijven in de browser van dit apparaat. Gebruiken meer studenten dezelfde computer? Laat ze eindigen met Opnieuw beginnen.</p>
+  <div class="knoppen"><button type="button" class="hoofd" data-sluit>Sluiten</button></div>
+</dialog>
+
+<article id="kaart"></article>
+
+<script async src="/sprAAk/sprAAk.js?v=10"></script>
+<script src="stem.js?v=9"></script>
+<script src="robotbeeld.js?v=9"></script>
+<script src="motor.js?v=9"></script>
+<script src="vormen.js?v=9"></script>
+<script src="robots.js?v=9"></script>
+<script src="omgeving.js?v=9"></script>
+<script src="wereld.js?v=9"></script>
+<script src="mensen.js?v=9"></script>
+<script src="verhaal.js?v=9"></script>
+<script src="hoofd.js?v=9"></script>
+</body>
+</html>
