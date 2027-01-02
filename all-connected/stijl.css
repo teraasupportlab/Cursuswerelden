@@ -40,6 +40,9 @@ h1,h2{line-height:1.1;margin:0;text-wrap:balance}
 #balk button{position:relative;width:min(190px,calc((100vw - 84px)/6));text-align:left;border:0;border-top:6px solid var(--kl);border-radius:12px;background:#fff;padding:8px 14px 10px;box-shadow:0 6px 20px #0005}
 #balk button:hover{background:var(--licht)}#balk span{display:block;font-weight:700}#balk small{font-size:15px;color:var(--grijs)}#balk i{position:absolute;right:12px;top:8px;font-style:normal;font-weight:800;color:var(--teal)}
 #voet{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:16px;padding:6px 16px;font-size:15px;color:#fff;background:#1d1530cc;z-index:1}
+#voet{align-items:center}
+.maker{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;margin-left:auto}
+.maker img{display:block;width:45px;height:20px}
 body:not([data-plek=plein]) #uitleg{visibility:hidden}
 #sluier{position:fixed;inset:0;background:var(--diep);opacity:0;pointer-events:none;transition:opacity .35s;z-index:5}#sluier.dicht{opacity:1}
 

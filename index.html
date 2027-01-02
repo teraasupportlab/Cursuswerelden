@@ -18,6 +18,7 @@ h1{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.03em;margin:0
 header p{margin:0;color:#c7d1e2;font-size:16px;line-height:1.4}
 .terug{color:#fff;font-size:15px;text-decoration:none;white-space:nowrap;padding:12px 16px;border:1px solid #ffffff40;border-radius:12px}
 .terug:hover{border-color:#ff7c35}
+.maker{display:inline-flex;align-items:center;gap:8px}.maker img{display:block}
 /* tegels: t/m 4 werelden op één rij, 5 of 6 in rijen van 3, 7 of meer in rijen van 4. Dat gaat vanzelf. */
 .werelden{--n:1;--gat:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--gat)}
 .wereld{flex:0 0 calc((100% - (var(--n) - 1)*var(--gat))/var(--n) - .1px);min-width:0;display:flex;flex-direction:column;overflow:hidden;color:#fff;text-decoration:none;background:#101827;border:1px solid color-mix(in srgb,var(--accent) 65%,transparent);border-radius:15px;transition:transform .2s,border-color .2s}
@@ -29,7 +30,7 @@ h2{font-size:20px;line-height:1.2;letter-spacing:-.02em;margin:0 0 6px}
 .over{margin-bottom:14px;color:#c7d1e2;font-size:15px;line-height:1.4}
 .knop{margin-top:auto;padding:10px 15px;border-radius:10px;background:var(--accent);color:#0b1a1a;font-weight:bold;font-size:15px}
 a:focus-visible{outline:3px solid #fff;outline-offset:3px}
-footer{margin-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;color:#aab6c9;font-size:14px;line-height:1.4}
+footer{margin-top:12px;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;color:#aab6c9;font-size:14px;line-height:1.4}
 @media(min-width:620px){.werelden{--n:2}}
 @media(min-width:960px){
   .werelden{--n:4}
@@ -96,7 +97,7 @@ footer{margin-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between
     </span>
   </a>
 </div>
-<footer><span>Werkt het best op een laptop of computer.</span><span>Gemaakt in co-creatie met AI</span></footer>
+<footer><span>Werkt het best op een laptop of computer.</span><span class="maker">Gemaakt in co-creatie met AI <img src="ter-aa.png" alt="Ter AA" width="50" height="22"></span></footer>
 </main>
 </body>
 </html>
