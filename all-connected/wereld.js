@@ -208,10 +208,10 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
  // camerastanden per plek (in plek-maten) en de staanplaatsen van de gidsen
  const O=[[0,2.05,4.4],[0,1.05,-1]],Z={
   balie:{plek:[[2.25,-.05],[-2.35,-.05]],zicht:{overzicht:[[.1,2,3.9],[.1,1.2,-1]],ria:[[-.5,1.75,1.3],[-1.15,1.45,-1.35]],yusuf:[[0,1.75,1.3],[0,1.45,-1.4]],ineke:[[.5,1.75,1.3],[1.15,1.45,-1.35]],laptop:[[-.9,1.8,.75],[-1.22,1.2,-.35]]}},
-  gesprek:{plek:[[1.75,.35],[2.95,-.55]],zicht:{overzicht:[[0,2,4.2],[0,1.1,-1]],bewoner:[[.25,1.65,1.55],[0,1.1,-1.6]]}},
-  netwerk:{plek:[[2.3,.5],[3.2,-.3]],zicht:{overzicht:[[-.2,2.1,4.3],[-.35,1,-.9]],stekker:[[STEK.x,1.95,-.05],[STEK.x,.98,-1.08]],router:[[ROUT[0],1.5,.35],[ROUT[0],.98,-1]],scherm:[[1.2,1.55,.5],[1.33,1.28,-1.25]],omar:[[-2.2,1.7,1.9],[-2.45,1.3,-.9]],huis:[[HUIS[0],1.95,1.35],[HUIS[0],.75,.1]]}},
+  gesprek:{plek:[[2.05,.1],[-2.25,.1]],zicht:{overzicht:[[0,2,4.2],[0,1.1,-1]],bewoner:[[.25,1.65,1.55],[0,1.1,-1.6]]}},
+  netwerk:{plek:[[2.5,-.05],[2.35,-1.4]],zicht:{overzicht:[[-.2,2.1,4.3],[-.35,1,-.9]],stekker:[[STEK.x,1.95,-.05],[STEK.x,.98,-1.08]],router:[[ROUT[0],1.5,.35],[ROUT[0],.98,-1]],scherm:[[1.2,1.55,.5],[1.33,1.28,-1.25]],omar:[[-2.2,1.7,1.9],[-2.45,1.3,-.9]],huis:[[HUIS[0],1.95,1.35],[HUIS[0],.75,.1]]}},
   veilig:{plek:[[2.6,.5],[-2.6,.5]],zicht:{overzicht:O,klant:[[.1,1.7,1],[0,1.42,-1.2]],scherm1:[[-1.3,1.5,.1],[-1.3,1.22,-1.25]],scherm2:[[1.3,1.5,.1],[1.3,1.22,-1.25]]}},
-  reparatie:{plek:[[2.5,.4],[3.3,-.3]],zicht:{overzicht:[[-.3,2.1,4.4],[-.3,1,-1]],klant:[[.9,1.75,.9],[1.1,1.42,-1.8]],usb:[[REP.m,1.7,.25],[REP.m,1.05,-1]],laptop:[[REP.a,1.55,.05],[REP.a,1.1,-1.05]],open:[[REP.o,1.75,-.1],[REP.o,.92,-.9]],bakken:[[BAK.opnieuw.x,2,1.45],[BAK.opnieuw.x,.5,-1.2]]}},
+  reparatie:{plek:[[2.7,0],[2.6,-1.75]],zicht:{overzicht:[[-.3,2.1,4.4],[-.3,1,-1]],klant:[[.9,1.75,.9],[1.1,1.42,-1.8]],usb:[[REP.m,1.7,.25],[REP.m,1.05,-1]],laptop:[[REP.a,1.55,.05],[REP.a,1.1,-1.05]],open:[[REP.o,1.75,-.1],[REP.o,.92,-.9]],bakken:[[BAK.opnieuw.x,2,1.45],[BAK.opnieuw.x,.5,-1.2]]}},
   stil:{plek:[[2.7,1.1],[-2.9,1]],zicht:{overzicht:O,klant:[[.3,1.45,1.3],[0,.98,-1.38]]}}};
  for(const[id,z]of Object.entries(Z))DEC[id]=Object.assign(Object.create(S),{plek:z.plek.map(([x,k])=>{const q=W(id,[x,0,k]);return[q[0],q[2]]}),zicht:Object.fromEntries(Object.entries(z.zicht).map(([n,[o,p]])=>[n,[W(id,o),W(id,p)]]))})}
 const STIFT=['#9447f0','#ffd166','#d6457a','#3fa66b','#3a7fd0'];

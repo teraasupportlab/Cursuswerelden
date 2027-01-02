@@ -162,12 +162,12 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
  fig.muren={mesh:maakMesh(m),x:0,y:0,z:0,r:0,zicht:true};
  const S=DEC.plein={mesh:maakMesh(b),midden:[0,0,-1],straal:23,platen:pl,vlekken:vl,fig,zones:Array(24).fill(0),mist:.004,dag:.3,robots:[]};
  // camerastanden per plek (in plek-maten) en de staanplaatsen van de gidsen
- const Z={ontvangst:{plek:[[2.75,.3],[3.45,-.4]],zicht:{overzicht:[[.2,2,4.6],[.3,1.15,-1]],sigrid:[[.3,1.75,1.7],[0,1.45,-1.35]],noor:[[-1.2,1.7,1.6],[-1.95,1.4,-.75]],milan:[[1.2,1.7,1.5],[1.95,1.4,-.85]]}},
-  stroom:{plek:[[1.35,.15],[2.3,-.35]],zicht:{overzicht:[[0,2.3,4.4],[0,.8,-.8]],rond:[[0,2.3,4.7],[0,.55,-.6]],stekker:[[0,1.85,.45],[0,.97,-.3]]}},
-  advies:{plek:[[1.75,-.4],[2.65,-.9]],zicht:{overzicht:[[0,2,4.2],[0,1.1,-1]],klant:[[.25,1.6,1.7],[0,1.15,-1.5]],pcs:[[-1.9,1.7,.9],[-2.5,1.05,-1.85]]}},
+ const Z={ontvangst:{plek:[[2.95,.1],[2.65,-1.15]],zicht:{overzicht:[[.2,2,4.6],[.3,1.15,-1]],sigrid:[[.3,1.75,1.7],[0,1.45,-1.35]],noor:[[-1.2,1.7,1.6],[-1.95,1.4,-.75]],milan:[[1.2,1.7,1.5],[1.95,1.4,-.85]]}},
+  stroom:{plek:[[1.35,.15],[2.6,-.2]],zicht:{overzicht:[[0,2.3,4.4],[0,.8,-.8]],rond:[[0,2.3,4.7],[0,.55,-.6]],stekker:[[0,1.85,.45],[0,.97,-.3]]}},
+  advies:{plek:[[1.75,-.4],[2.8,-.6]],zicht:{overzicht:[[0,2,4.2],[0,1.1,-1]],klant:[[.25,1.6,1.7],[0,1.15,-1.5]],pcs:[[-1.9,1.7,.9],[-2.5,1.05,-1.85]]}},
   werkbank:{plek:[[2.8,-.35],[-2.35,-.7]],zicht:{overzicht:[[.3,2.1,4],[.2,1.1,-.9]],pc:[[.35,2.15,1.75],[.4,1.05,-.65]],kast:[[-.55,1.75,.95],[-.72,1.3,-.75]],mat:[[1.2,2.6,1.35],[1.22,.95,-.55]],test:[[2.2,1.65,.6],[2.6,1.45,-2]]}},
   installatie:{plek:[[2.9,.1],[-3.1,.1]],zicht:{overzicht:[[0,1.9,3.9],[0,1.1,-1.2]],noor:[[-1.75,1.4,.75],[-1.85,1.0,-1.2]],milan:[[0,1.4,.75],[0,1.0,-1.3]],test:[[1.85,1.4,.75],[1.85,1.0,-1.3]]}},
-  oplevering:{plek:[[-3.4,-.2],[-2.75,.35]],zicht:{overzicht:[[.2,2,4.2],[.1,1.05,-1.1]],sigrid:[[1.6,1.7,1.9],[2.1,1.4,-.6]],tablet:[[2.8,1.5,.7],[3,1.1,-.6]]}}};
+  oplevering:{plek:[[-.38,-.45],[-3.05,-1.2]],zicht:{overzicht:[[.2,2,4.2],[.1,1.05,-1.1]],sigrid:[[1.6,1.7,1.9],[2.1,1.4,-.6]],tablet:[[2.8,1.5,.7],[3,1.1,-.6]]}}};
  for(const[id,z]of Object.entries(Z))DEC[id]=Object.assign(Object.create(S),{plek:z.plek.map(([x,k])=>{const q=W(id,[x,0,k]);return[q[0],q[2]]}),zicht:Object.fromEntries(Object.entries(z.zicht).map(([n,[o,p]])=>[n,[W(id,o),W(id,p)]]))});
  for(const id of Object.keys(DELEN))zetDeel(id,false,true)}
 
