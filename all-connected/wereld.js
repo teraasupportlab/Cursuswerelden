@@ -207,7 +207,7 @@ function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
  const S=DEC.plein={mesh:maakMesh(b),midden:[0,0,-1],straal:23,platen:pl,vlekken:vl,fig,zones:Array(28).fill(0),mist:.0045,dag:.1,robots:[]};
  // camerastanden per plek (in plek-maten) en de staanplaatsen van de gidsen
  const O=[[0,2.05,4.4],[0,1.05,-1]],Z={
-  balie:{plek:[[2.75,.5],[3.4,-.2]],zicht:{overzicht:[[.1,2,3.9],[.1,1.2,-1]],ria:[[-.5,1.75,1.3],[-1.15,1.45,-1.35]],yusuf:[[0,1.75,1.3],[0,1.45,-1.4]],ineke:[[.5,1.75,1.3],[1.15,1.45,-1.35]],laptop:[[-.9,1.8,.75],[-1.22,1.2,-.35]]}},
+  balie:{plek:[[2.25,-.05],[-2.35,-.05]],zicht:{overzicht:[[.1,2,3.9],[.1,1.2,-1]],ria:[[-.5,1.75,1.3],[-1.15,1.45,-1.35]],yusuf:[[0,1.75,1.3],[0,1.45,-1.4]],ineke:[[.5,1.75,1.3],[1.15,1.45,-1.35]],laptop:[[-.9,1.8,.75],[-1.22,1.2,-.35]]}},
   gesprek:{plek:[[1.75,.35],[2.95,-.55]],zicht:{overzicht:[[0,2,4.2],[0,1.1,-1]],bewoner:[[.25,1.65,1.55],[0,1.1,-1.6]]}},
   netwerk:{plek:[[2.3,.5],[3.2,-.3]],zicht:{overzicht:[[-.2,2.1,4.3],[-.35,1,-.9]],stekker:[[STEK.x,1.95,-.05],[STEK.x,.98,-1.08]],router:[[ROUT[0],1.5,.35],[ROUT[0],.98,-1]],scherm:[[1.2,1.55,.5],[1.33,1.28,-1.25]],omar:[[-2.2,1.7,1.9],[-2.45,1.3,-.9]],huis:[[HUIS[0],1.95,1.35],[HUIS[0],.75,.1]]}},
   veilig:{plek:[[2.6,.5],[-2.6,.5]],zicht:{overzicht:O,klant:[[.1,1.7,1],[0,1.42,-1.2]],scherm1:[[-1.3,1.5,.1],[-1.3,1.22,-1.25]],scherm2:[[1.3,1.5,.1],[1.3,1.22,-1.25]]}},
