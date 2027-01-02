@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Klaar voor vertrek | S&amp;R Trucks</title>
+<link rel="stylesheet" href="stijl.css?v=1">
+</head>
+<body>
+<main id="start">
+  <div>
+    <a class="naaroverzicht" href="https://teraasupportlab.github.io/Cursuswerelden/">← Alle cursuswerelden</a>
+    <h1>Klaar voor vertrek</h1>
+    <p>Het is avond bij S&amp;R Trucks. Om 06.00 uur rijden de trucks weg, en vannacht maak jij de ICT klaar.</p>
+    <p>Werk precies en leg alles vast. Wat je vanavond instelt, heb je morgen zelf weer nodig.</p>
+    <button id="begin" type="button" disabled>Even laden</button>
+    <p class="klein">Tussendoor stoppen mag. Je opleverlijst blijft op dit apparaat bewaard. Hoort bij de cursus S&amp;R Trucks. Gemaakt in co-creatie met AI. Alle personen zijn verzonnen.</p>
+  </div>
+  <div class="gidsen">
+    <figure><img id="gids-saartje" alt=""><figcaption><b>sAArtje</b>kijkt eerst goed</figcaption></figure>
+    <figure><img id="gids-aadje" alt=""><figcaption><b>AAdje</b>wil meteen beginnen</figcaption></figure>
+  </div>
+</main>
+
+<div id="app" hidden>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="punten"></div>
+  <div id="top">
+    <div id="titel"><b id="plaats">S&amp;R Trucks</b><span id="teller"></span></div>
+    <button id="terug" type="button" hidden>Terug naar het terrein</button>
+    <button id="slotknop" type="button" hidden>Nacht afsluiten</button>
+    <button id="bonknop" type="button">Opleverlijst</button>
+    <button id="menuknop" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <div id="menu">
+      <button id="weergave" type="button" aria-pressed="false">Zonder 3D</button>
+      <button id="beweging" type="button">Beweging uit</button>
+      <button id="geluid" type="button">Geluid uit</button>
+      <button id="docent" type="button">Voor de docent</button>
+      <button id="wis" type="button">Opnieuw beginnen</button>
+    </div>
+  </div>
+  <nav id="balk" aria-label="Plekken"></nav>
+  <section id="paneel" tabindex="-1" aria-live="polite" aria-label="Gesprek" hidden></section>
+  <div id="voet"><span id="uitleg">Naar een plek: klik op een bord. Lopen: klik op de grond of gebruik de pijltjes. Rondkijken: sleep met de muis.</span><span>Gemaakt in co-creatie met AI</span></div>
+  <div id="sluier"></div>
+</div>
+
+<dialog id="bondialoog" aria-label="Opleverlijst">
+  <div id="boninhoud"></div>
+  <div class="knoppen"><button type="button" class="hoofd" data-sluit>Sluiten</button><button type="button" id="bonprint">Printen of opslaan als pdf</button><button type="button" id="bonkopie">Kopieer voor Excel</button><span id="bonmelding" class="mis" role="status"></span></div>
+</dialog>
+
+<dialog id="wisvraag" aria-labelledby="wiskop">
+  <h2 id="wiskop">Opnieuw beginnen?</h2>
+  <p>Je hele opleverlijst op dit apparaat wordt gewist. Dat kun je niet terugdraaien.</p>
+  <div class="knoppen"><button type="button" class="hoofd" id="wisja">Ja, wis alles</button><button type="button" data-sluit>Nee, ga verder</button></div>
+</dialog>
+
+<dialog id="docentinfo" aria-labelledby="dockop">
+  <h2 id="dockop">Voor de docent</h2>
+  <p>De student maakt in één nacht de ICT van S&amp;R Trucks klaar. Het draait om precies werken, eerst nadenken, vastleggen en testen. Bij een fout komt er uitleg, geen score.</p>
+  <h3>Zo zet je het in</h3>
+  <ul>
+    <li>Gebruik elke plek vlak vóór de dagtaak die erbij hoort. Het is oefening van het denkwerk. De echte server installeren studenten in de dagtaken.</li>
+    <li>Het serverhok komt eerst. Daarna kiest de student zelf: terrein, laadperron of kantoor. De servicedesk en de werkplaatsbrug gaan open na het kantoor, want daar zijn de gegevens uit het kantoor nodig.</li>
+    <li>Kiest een student in het serverhok de verkeerde schijf, dan ziet hij wat er de volgende ochtend misgaat. Daarna mag hij opnieuw kiezen.</li>
+    <li>Het terrein staat voor het netwerk. Een truck is een apparaat, een parkeerplek is een IP-adres en de portier is de DHCP-server. Vraag na afloop: wat klopt er niet aan deze vergelijking?</li>
+    <li>Op het laadperron is een pallet een schijf, en een doos een stuk gegevens. Studenten zien zo het verschil tussen spanned, striped en mirrored.</li>
+    <li>Op de servicedesk schrijft de student zelf een melding. Die komt op de opleverlijst. Goed om samen te bespreken: kan een collega hiermee verder?</li>
+    <li>De storing op de werkplaatsbrug komt niet voor in de Acronis-images. Er wordt dus niets verklapt.</li>
+    <li>Aan het eind schrijft de student een spiekbrief voor de instructievideo van het beroepsproject.</li>
+    <li>Welk adres bij de gateway hoort, staat er bewust niet in. Dat zoeken studenten zelf uit in P3.02 en P3.03.</li>
+    <li>De opleverlijst kun je printen, opslaan als pdf of plakken in Excel.</li>
+  </ul>
+  <h3>Welke dagtaken horen erbij?</h3>
+  <ul>
+    <li>Serverhok: P3.01 en P3.02</li>
+    <li>Terrein: P3.03</li>
+    <li>Laadperron: P3.05</li>
+    <li>Kantoor: P3.04 en het beroepsproject, taak 2 tot en met 4</li>
+    <li>Servicedesk: het beroepsproject, taak 5</li>
+    <li>Werkplaatsbrug: Storingzoeken</li>
+    <li>Afsluiting: het beroepsproject, taak 6</li>
+  </ul>
+  <h3>Goed om te weten</h3>
+  <p>De personen zijn verzonnen. De opdrachten van Stichting Praktijkleren staan hier niet in. De antwoorden blijven in de browser van dit apparaat. Gebruiken meer studenten dezelfde computer? Laat ze eindigen met Opnieuw beginnen.</p>
+  <div class="knoppen"><button type="button" class="hoofd" data-sluit>Sluiten</button></div>
+</dialog>
+
+<article id="kaart"></article>
+
+<script async src="/sprAAk/sprAAk.js?v=10"></script>
+<script src="stem.js?v=1"></script>
+<script src="robotbeeld.js?v=1"></script>
+<script src="motor.js?v=1"></script>
+<script src="robots.js?v=1"></script>
+<script src="wereld.js?v=1"></script>
+<script src="verhaal.js?v=1"></script>
+<script src="hoofd.js?v=1"></script>
+</body>
+</html>
