@@ -9,32 +9,39 @@
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;color:#fff;font-family:Arial,Helvetica,sans-serif;background:radial-gradient(ellipse at 10% 0%,#273350 0,transparent 55%),radial-gradient(ellipse at 95% 90%,#542714 0,transparent 55%),#0b0e16}
-main{width:min(100%,1100px);padding:28px;border:1px solid #ff590080;border-radius:24px;background:linear-gradient(125deg,#101b32ed,#25324de8 60%,#57332de0);box-shadow:0 0 35px #ff590018}
-header{display:flex;align-items:center;gap:24px;margin-bottom:24px}
-header img{width:115px;height:auto;display:block}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:14px;color:#fff;font-family:Arial,Helvetica,sans-serif;background:radial-gradient(ellipse at 10% 0%,#273350 0,transparent 55%),radial-gradient(ellipse at 95% 90%,#542714 0,transparent 55%),#0b0e16}
+main{width:min(100%,1480px);padding:18px 24px 14px;border:1px solid #ff590080;border-radius:24px;background:linear-gradient(125deg,#101b32ed,#25324de8 60%,#57332de0);box-shadow:0 0 35px #ff590018}
+header{display:flex;align-items:center;gap:22px;margin-bottom:16px}
+header img{width:96px;height:auto;display:block}
 header div{flex:1}
-h1{font-size:clamp(24px,3.8vw,36px);line-height:1.1;letter-spacing:-.03em;margin:0 0 6px}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.03em;margin:0 0 4px}
 header p{margin:0;color:#c7d1e2;font-size:16px;line-height:1.4}
 .terug{color:#fff;font-size:15px;text-decoration:none;white-space:nowrap;padding:12px 16px;border:1px solid #ffffff40;border-radius:12px}
 .terug:hover{border-color:#ff7c35}
-.werelden{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
-.wereld{display:flex;flex-direction:column;overflow:hidden;color:#fff;text-decoration:none;background:#101827;border:1px solid color-mix(in srgb,var(--accent) 65%,transparent);border-radius:17px;transition:transform .2s,border-color .2s}
+/* tegels: t/m 4 werelden op één rij, 5 of 6 in rijen van 3, 7 of meer in rijen van 4. Dat gaat vanzelf. */
+.werelden{--n:1;--gat:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--gat)}
+.wereld{flex:0 0 calc((100% - (var(--n) - 1)*var(--gat))/var(--n) - .1px);min-width:0;display:flex;flex-direction:column;overflow:hidden;color:#fff;text-decoration:none;background:#101827;border:1px solid color-mix(in srgb,var(--accent) 65%,transparent);border-radius:15px;transition:transform .2s,border-color .2s}
 .wereld:hover{transform:translateY(-4px);border-color:var(--accent)}
 .wereld img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
-.tekst{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:20px 24px 24px}
-.cursus{color:var(--accent);font-size:16px;font-weight:bold;margin-bottom:6px}
-h2{font-size:26px;line-height:1.2;letter-spacing:-.02em;margin:0 0 10px}
-.over{margin-bottom:20px;color:#c7d1e2;font-size:16px;line-height:1.5}
-.knop{margin-top:auto;padding:12px 18px;border-radius:12px;background:var(--accent);color:#0b1a1a;font-weight:bold;font-size:16px}
+.tekst{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:14px 16px 16px}
+.cursus{color:var(--accent);font-size:15px;font-weight:bold;margin-bottom:3px}
+h2{font-size:20px;line-height:1.2;letter-spacing:-.02em;margin:0 0 6px}
+.over{margin-bottom:14px;color:#c7d1e2;font-size:15px;line-height:1.4}
+.knop{margin-top:auto;padding:10px 15px;border-radius:10px;background:var(--accent);color:#0b1a1a;font-weight:bold;font-size:15px}
 a:focus-visible{outline:3px solid #fff;outline-offset:3px}
-footer{margin-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;color:#aab6c9;font-size:14px;line-height:1.4}
-/* zolang er één wereld is: foto en tekst naast elkaar */
-@media(min-width:821px){
-  .wereld:only-child{flex-direction:row}
-  .wereld:only-child img{width:58%;aspect-ratio:auto;min-height:340px}
-  .wereld:only-child .tekst{justify-content:center}
-  .wereld:only-child .knop{margin-top:0}
+footer{margin-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;color:#aab6c9;font-size:14px;line-height:1.4}
+@media(min-width:620px){.werelden{--n:2}}
+@media(min-width:960px){
+  .werelden{--n:4}
+  .werelden:has(>:nth-child(5)){--n:3}
+  .werelden:has(>:nth-child(7)){--n:4}
+  /* twee rijen: lagere foto's en geen knop, zodat alles op één laptopscherm past (de hele tegel is een link) */
+  .werelden:has(>:nth-child(5)){--gat:14px}
+  .werelden:has(>:nth-child(5)) img{aspect-ratio:auto;height:clamp(84px,calc(50svh - 205px),240px);object-position:50% 62%}
+  .werelden:has(>:nth-child(5)) .tekst{padding:9px 14px 11px}
+  .werelden:has(>:nth-child(5)) h2{font-size:18px;margin-bottom:3px}
+  .werelden:has(>:nth-child(5)) .over{margin:0;font-size:14px;line-height:1.35}
+  .werelden:has(>:nth-child(5)) .knop{display:none}
 }
 @media(max-width:650px){
   body{padding:12px}main{padding:18px}
@@ -51,13 +58,13 @@ footer{margin-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between
   <a class="terug" href="https://teraasupportlab.github.io/1/">← Startpagina</a>
 </header>
 <div class="werelden">
-  <!-- Nieuwe cursus: kopieer dit blok (van <a> tot en met </a>) en zet de wereld in een eigen map. -->
+  <!-- Nieuwe cursus: kopieer dit blok (van <a> tot en met </a>) en zet de wereld in een eigen map. Houd de tekst kort: ongeveer 75 tekens. De indeling past zich vanzelf aan, tot en met 8 werelden op één laptopscherm. -->
   <a class="wereld" style="--accent:#27c6c1" href="your-future-in-it/">
     <img src="your-future-in-it.webp?v=3" alt="Een plein met vier gebouwen, met de robots sAArtje en AAdje vooraan">
     <span class="tekst">
       <span class="cursus">Your Future in IT</span>
       <h2>Past ICT bij jou?</h2>
-      <span class="over">Los een storing op, geef advies, werk een dag op de servicedesk, zet een werkplek klaar en gebruik AI. Daarna kies je welke kant van ICT bij je past.</span>
+      <span class="over">Los een storing op, werk een dag mee en ontdek welke kant van ICT bij je past.</span>
       <b class="knop">Ga de wereld in</b>
     </span>
   </a>
@@ -66,7 +73,7 @@ footer{margin-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between
     <span class="tekst">
       <span class="cursus">Sigrid Styling</span>
       <h2>De studio van Sigrid</h2>
-      <span class="over">Vraag wat de klant wil, werk veilig met stroom, geef advies, haal een pc uit elkaar en installeer de computers. Daarna lever je de studio op.</span>
+      <span class="over">Vraag wat de klant wil, haal een pc uit elkaar en lever de studio op.</span>
       <b class="knop">Ga de wereld in</b>
     </span>
   </a>
@@ -75,7 +82,7 @@ footer{margin-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between
     <span class="tekst">
       <span class="cursus">All Connected</span>
       <h2>Het buurthuis</h2>
-      <span class="over">Help bewoners met hun digitale vragen. Vraag door, maak een netwerkkabel, herken nepberichten, repareer een laptop en schrijf alles in je meldingenlijst.</span>
+      <span class="over">Help bewoners met hun digitale vragen en repareer een laptop.</span>
       <b class="knop">Ga de wereld in</b>
     </span>
   </a>
@@ -84,7 +91,7 @@ footer{margin-top:20px;display:flex;flex-wrap:wrap;justify-content:space-between
     <span class="tekst">
       <span class="cursus">S&amp;R Trucks</span>
       <h2>Klaar voor vertrek</h2>
-      <span class="over">Werk een nacht bij een vrachtwagenbedrijf. Zet de server klaar, regel het netwerk en de opslag, leg alles vast in TOPdesk en los storingen op. Om 06.00 uur moeten de trucks weg.</span>
+      <span class="over">Zet server, netwerk en opslag klaar. Om 06.00 uur moeten de trucks weg.</span>
       <b class="knop">Ga de wereld in</b>
     </span>
   </a>
