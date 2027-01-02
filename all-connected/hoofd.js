@@ -32,7 +32,9 @@ const zolang=(r,f)=>v=>{if(r===run)f(v)};
 function zeg(wie,tekst,o={}){return new Promise(ok=>{const r=run,k=knop(o.knop||'Verder',zolang(r,ok),'hoofd');paneel(wie,[...alineas(tekst),o.extra],[k],{...o,focus:k})})}
 function kies(wie,vraag,opties,o={}){return new Promise(ok=>{const r=run;paneel(wie,[...alineas(vraag),o.extra],opties.map((t,i)=>knop(t,zolang(r,()=>ok(i)),'optie')),{kolom:true,...o})})}
 // eigen inhoud; klaar() geeft een tekst terug als er nog iets mist
-function vul(wie,inhoud,knopTekst,klaar,o={}){return new Promise(ok=>{const r=run,mis=el('span',{cls:'mis',role:'status'}),k=knop(knopTekst,()=>{const m=klaar();if(m)mis.textContent=m;else zolang(r,ok)()},'hoofd');paneel(wie,inhoud,[k,mis],o)})}
+// goed antwoord: het scherm blijft staan, zodat je het nog kunt nalezen. Pas met Verder ga je door
+function blijf(k,mis,t,door){toon('goed');for(const i of pan.querySelectorAll('input,select,.bron button,button.opnieuw'))i.disabled=true;mis.textContent=t;mis.classList.add('goed');const v=knop('Verder',e=>{if(e.detail<2)door()},'hoofd');k.replaceWith(v);v.focus({preventScroll:true});mis.scrollIntoView({block:'nearest'})}
+function vul(wie,inhoud,knopTekst,klaar,o={}){return new Promise(ok=>{const r=run,mis=el('span',{cls:'mis',role:'status'}),k=knop(knopTekst,()=>{const m=klaar();if(m)mis.textContent=m;else if(o.goed)blijf(k,mis,o.goed,zolang(r,ok));else zolang(r,ok)()},'hoofd');paneel(wie,inhoud,[k,mis],o)})}
 // vraag met één goed antwoord; bij een fout antwoord komt er uitleg en mag je opnieuw
 // na een fout antwoord geeft sAArtje de uitleg, want die gaat over de klant
 async function vraag(wie,tekst,opties,goed,uitleg,o={}){let uit=[];for(;;){const over=opties.map((_,i)=>i).filter(i=>!uit.includes(i)),i=over[await kies(wie,tekst,over.map(i=>opties[i]),o)];if(i===goed){toon('goed');await zeg(o.juist||o.na||wie,uitleg[i],{stap:o.stap});return}uit.push(i);await zeg(o.na||(WIE[wie].stem?.startsWith('gast-')?'saartje':wie),uitleg[i],{stap:o.stap,knop:'Nog een keer kijken'})}}
@@ -81,6 +83,7 @@ cv.addEventListener('pointerleave',()=>wijs(null));
 cv.addEventListener('pointerup',e=>{const s=sleep;sleep=null;if(!s||s.tot>8||plek!=='plein'||loop)return;const d=straal(e),g=gebouw(d);if(g){wijs(null);bezoek(g);return}if(!pan.hidden||d[1]>-.03)return;const k=Math.min(-kijk.oog[1]/d[1],22),[x,z]=vrijePlek(kijk.oog[0]+d[0]*k,kijk.oog[2]+d[2]*k);loopNaar(x,z,x+d[0]*5,z+d[2]*5)});
 cv.addEventListener('pointercancel',()=>sleep=null);
 const tk=e=>e.key.length===1?e.key.toLowerCase():e.key;
+addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' ')&&e.target.matches?.('button'))e.preventDefault()},true);
 addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select')||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]'))return;const k=tk(e);if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','q','e'].includes(k)){toets.add(k);if(k.startsWith('Arrow')&&pan.hidden)e.preventDefault()}});
 addEventListener('keyup',e=>toets.delete(tk(e)));addEventListener('blur',()=>toets.clear());
 

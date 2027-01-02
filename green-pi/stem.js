@@ -1,7 +1,7 @@
 'use strict';
 // Iedereen praat met een gepubliceerd profiel uit sprAAk: sAArtje, AAdje en de herbruikbare gastsprekers (gast-vrouw, gast-man).
 // Wie welk profiel heeft, staat bij WIE in hoofd.js. Klank en snelheid regel je centraal in sprAAk, niet hier.
-// Dit bestand is in alle cursuswerelden hetzelfde. De woorden van Green Pi Machine staan voorlopig alleen hier.
+// Dit bestand is in alle cursuswerelden hetzelfde.
 const profielVan=wie=>WIE[wie]?.stem;
 // Telefoon, databesparing of weinig geheugen: niets vooraf ophalen en één stem tegelijk in het geheugen (een stem is ruim 60 MB).
 const zuinig=matchMedia('(pointer:coarse)').matches||!!navigator.connection?.saveData||navigator.deviceMemory<=4;
