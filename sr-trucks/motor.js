@@ -127,7 +127,7 @@ function teken(s,t){
  gl.depthFunc(gl.LEQUAL);u=stel('hemel',s,t);gl.uniform3fv(u.uX,kijk.as.x);gl.uniform3fv(u.uY,kijk.as.y);gl.uniform3fv(u.uV,kijk.as.z);gl.uniform4f(u.uTan,kijk.tan[0],kijk.tan[1],kijk.schuif,kijk.schuifX);gl.uniform1f(u.uKamer,s.zones?0:1);gl.bindVertexArray(leegVao);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthFunc(gl.LESS);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);u=stel('plaat',s,t);gl.uniform1i(u.uTex,0);
  const toonPlaat=p=>{if(p.uit)return;gl.uniform3fv(u.uN,p.n);gl.uniform1f(u.uGloei,p.gloei);gl.uniform1f(u.uKnip,p.knip);gl.bindTexture(gl.TEXTURE_2D,p.tex);gl.bindVertexArray(p.a);gl.drawArrays(gl.TRIANGLES,0,6)};
- for(const p of Object.values(s.platen))toonPlaat(p);gl.depthMask(false);for(const p of s.vlekken||[])toonPlaat(p);gl.depthMask(true);for(const p of s.robots||[])toonPlaat(p);
+ for(const p of Object.values(s.platen))toonPlaat(p);gl.depthMask(false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1,-4);for(const p of s.vlekken||[])toonPlaat(p);/* schaduwvlekken net voor de vloer, anders flikkeren ze */gl.depthMask(true);for(const p of s.robots||[])toonPlaat(p);gl.disable(gl.POLYGON_OFFSET_FILL);
  if(snip){const a=t-snip.t;if(a>5)snip=null;else{gl.useProgram(P.snipper.p);u=P.snipper.u;gl.uniformMatrix4fv(u.uVP,false,kijk.VP);gl.uniform3fv(u.uO,snip.p);gl.uniform3fv(u.uX,kijk.as.x);gl.uniform3fv(u.uY,kijk.as.y);gl.uniform1f(u.uS,a);gl.bindVertexArray(leegVao);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,420)}}
 }
 function opScherm(p){const m=kijk.VP,w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];if(w<.15)return null;return[((m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w*.5+.5)*kijk.W,(.5-(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w*.5)*kijk.H,w]}

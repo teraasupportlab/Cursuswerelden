@@ -92,7 +92,7 @@ function robotsBij(dt,snap){const S=DEC[plek];S.poppen=['saartje','aadje'].map((
  const k=snap?1:1-Math.exp(-dt*3.2),vx=(x-r.x)*k,vz=(z-r.z)*k,v=snap?0:Math.hypot(vx,vz)/Math.max(dt,.001);r.x+=vx;r.z+=vz;r.gang=snap||rustig?0:mix(r.gang,clamp(v/2.2),.12);r.fase+=dt*Math.min(v,4)*4.5;
  const dx=kijk.oog[0]-r.x,dz=kijk.oog[2]-r.z,naarCam=Math.atan2(dx,dz),doel=r.gang>.3?Math.atan2(vx,vz):naarCam+(plek==='plein'?(i?-.25:.25):(i?-.35:.35)),w=snap?1:1-Math.exp(-dt*4);
  r.yaw+=hoekVerschil(doel-r.yaw)*w;r.kop+=(clamp(hoekVerschil(naarCam-r.yaw),-.8,.8)-r.kop)*(snap?1:1-Math.exp(-dt*6));
- const hop=rustig?0:Math.abs(Math.sin(r.fase))*.035*r.gang;zetPlaat(RP[id].v,[[r.x-.6,.035,r.z+.42],[r.x+.6,.035,r.z+.42],[r.x+.6,.035,r.z-.42],[r.x-.6,.035,r.z-.42]]);RP[id].ver=Math.hypot(dx,dz);
+ const hop=rustig?0:Math.abs(Math.sin(r.fase))*.035*r.gang;zetPlaat(RP[id].v,[[r.x-.6,.045,r.z+.42],[r.x+.6,.045,r.z+.42],[r.x+.6,.045,r.z-.42],[r.x-.6,.045,r.z-.42]]);RP[id].ver=Math.hypot(dx,dz);
  return poseer(id,r,rustig?0:tijd,{praat:!pan.hidden&&(spreker==='jij'?'saartje':spreker)===id&&tijd<spreekTot,hop,rustig})});
  S.robots=[RP.saartje.v,RP.aadje.v];if(plek==='stil'&&buiten){S.poppen.length=1;S.robots.length=1}if(plek!=='plein'&&(dichtbij||(kijk.W<kijk.H&&!pan.hidden&&(!ROBOTS[spreker]||punten.length)))){S.poppen=[];S.robots=[]}}
 

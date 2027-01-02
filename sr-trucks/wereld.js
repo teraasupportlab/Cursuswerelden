@@ -92,7 +92,7 @@ const POORT={2:[0,-3],1:[8.7,-8.5]}; // 2 = eigen terrein, 1 = netwerk van buite
 const SERVERVAK=[-6,-7.2];
 
 function bouwWereld(){const b=new Bouw(),m=new Bouw(),pl={},vl=[],fig={};
- const zone=(id,f,q=b)=>{const p=PLEKKEN[id];q.op(p.x,0,p.z,p.r,f)},F=(naam,id,f,zicht=false,eigen=0)=>{const k=new Bouw(),p=PLEKKEN[id];k.op(p.x,0,p.z,p.r,f);fig[naam]={mesh:maakMesh(k),x:0,y:0,z:0,r:0,zicht,eigen}},V=(id,x,z,w,d)=>{const q=W(id,[x,0,z]);vl.push(vlek(q[0],q[2],w,d))};
+ const zone=(id,f,q=b)=>{const p=PLEKKEN[id];q.op(p.x,0,p.z,p.r,f)},F=(naam,id,f,zicht=false,eigen=0)=>{const k=new Bouw(),p=PLEKKEN[id];k.op(p.x,0,p.z,p.r,f);fig[naam]={mesh:maakMesh(k),x:0,y:0,z:0,r:0,zicht,eigen}},V=(id,x,z,w,d)=>{const q=W(id,[x,0,z]);vl.push(vlek(q[0],q[2],w,d,.04))};
  const streep=(b,x,z,w,d,kl='#dfe6ec',e=0)=>b.doos(x,.004,z,w,.012,d,kl,e);
  // ondergrond: gras, asfalt, de weg aan de voorkant en de belijning
  m.cil(0,-.45,0,95,.1,'#4f6a4c',0,95,48);b.doos(4,-.3,-1,66,.3,44,'#5b636c');
